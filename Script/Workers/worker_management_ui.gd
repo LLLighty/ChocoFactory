@@ -20,10 +20,13 @@ func _enter_tree() -> void:
 	add_to_group(&"worker_management_ui")
 
 func _ready() -> void:
+	_setup_automation_controls()
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	panel.hide()
 	$OpenButton.pressed.connect(_open_first)
-	$Panel/Margin/Content/Close.pressed.connect(panel.hide)
+	$Panel/Margin/Content/Close.pressed.connect(func():
+		panel.hide()
+		$AutomationPanel.hide())
 	employee_list.item_selected.connect(_select_employee)
 	enabled_toggle.toggled.connect(_enable_worker)
 	auto_toggle.toggled.connect(_set_auto)
@@ -51,6 +54,7 @@ func open_for_worker(value: FactoryWorker) -> void:
 	worker = value
 	manager = worker.manager
 	panel.show()
+	_refresh_automation_controls()
 	employee_list.clear()
 	_workers.clear()
 	for child in worker.get_parent().get_children():
@@ -82,6 +86,7 @@ func _process(_delta: float) -> void:
 	if not is_instance_valid(worker):
 		details.text = "员工已离开场景"
 		return
+	$AutomationPanel/Margin/Content/Status.text = manager.production_status if manager.automatic_production else "自动生产未开启"
 	var task_text := "无"
 	if worker.current_task != null:
 		task_text = "%s → %s" % [worker.current_task.title(), worker.current_task.target_id]
@@ -128,3 +133,54 @@ func _cancel() -> void:
 	worker.config.automatic_tasks = false
 	worker.cancel_current("已取消当前任务，自动接单已关闭")
 	auto_toggle.set_pressed_no_signal(false)
+
+
+func _setup_automation_controls() -> void:
+	$AutomationPanel.hide()
+	$AutomationPanel/Margin/Content/Enabled.toggled.connect(_change_production)
+	$AutomationPanel/Margin/Content/Recipe.item_selected.connect(func(_index: int):
+		_change_production($AutomationPanel/Margin/Content/Enabled.button_pressed))
+	$AutomationPanel/Margin/Content/AutoBuy.toggled.connect(func(value: bool):
+		if is_instance_valid(manager): manager.auto_buy_seeds = value)
+	$AutomationPanel/Margin/Content/CustomCount.toggled.connect(_change_worker_count)
+	$AutomationPanel/Margin/Content/CountRow/Apply.pressed.connect(func():
+		_change_worker_count($AutomationPanel/Margin/Content/CustomCount.button_pressed))
+
+func _refresh_automation_controls() -> void:
+	if not is_instance_valid(manager):
+		return
+	var choice: OptionButton = $AutomationPanel/Margin/Content/Recipe
+	choice.clear()
+	var maker := manager.navigation.resolve_target(&"chocolate_maker") as EssenceExtractor
+	if maker != null:
+		for recipe in maker.available_recipes:
+			if recipe == null:
+				continue
+			choice.add_item(recipe.display_name)
+			choice.set_item_metadata(choice.item_count - 1, recipe.recipe_id)
+			if recipe.recipe_id == manager.production_recipe_id:
+				choice.select(choice.item_count - 1)
+	$AutomationPanel/Margin/Content/Enabled.set_pressed_no_signal(manager.automatic_production)
+	$AutomationPanel/Margin/Content/AutoBuy.set_pressed_no_signal(manager.auto_buy_seeds)
+	$AutomationPanel/Margin/Content/CustomCount.set_pressed_no_signal(manager.custom_worker_count_enabled)
+	$AutomationPanel/Margin/Content/CountRow/Count.set_value_no_signal(manager.desired_worker_count)
+	$AutomationPanel/Margin/Content/CountRow/Count.editable = manager.custom_worker_count_enabled
+	$AutomationPanel.show()
+
+func _change_production(value: bool) -> void:
+	if not is_instance_valid(manager):
+		return
+	var choice: OptionButton = $AutomationPanel/Margin/Content/Recipe
+	if choice.selected < 0:
+		return
+	manager.set_production(value, StringName(choice.get_item_metadata(choice.selected)))
+
+func _change_worker_count(custom: bool) -> void:
+	if not is_instance_valid(manager):
+		return
+	var amount := int($AutomationPanel/Margin/Content/CountRow/Count.value)
+	manager.set_custom_workers(custom, amount)
+	var available := manager.get_workers()
+	if available.is_empty():
+		return
+	open_for_worker(worker if is_instance_valid(worker) and worker.is_inside_tree() else available[0])

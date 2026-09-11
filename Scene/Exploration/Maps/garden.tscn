@@ -1,0 +1,9 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://Scene/Exploration/exploration_map.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://Scene/Exploration/Objects/return_door.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://Scene/Exploration/Objects/garden_sign.tscn" id="3"]
+[node name="Garden" instance=ExtResource("1")]
+[node name="ReturnDoor" parent="Objects" instance=ExtResource("2")]
+position = Vector2(348.8, 0)
+[node name="GardenSign" parent="Objects" instance=ExtResource("3")]
+position = Vector2(1424, 0)

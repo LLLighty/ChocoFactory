@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ExplorationAreaData" format=3 uid="uid://cudua4piuwimu"]
+
+[ext_resource type="Script" uid="uid://0w1fh8stu02u" path="res://Script/Exploration/exploration_area_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://Scene/Exploration/Maps/garden.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+area_id = &"garden"
+display_name = "可可花园"
+background_color = Color(0.12, 0.26, 0.2, 1)
+map_scene = ExtResource("2")

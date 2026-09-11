@@ -1,0 +1,10 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="res://Script/Exploration/exploration_panel.gd" id="1"]
+[ext_resource type="Script" path="res://Script/Exploration/exploration_area_data.gd" id="2"]
+[ext_resource type="Resource" path="res://Script/Data/Exploration/courtyard.tres" id="3"]
+[ext_resource type="Resource" path="res://Script/Data/Exploration/garden.tres" id="4"]
+[node name="ExplorationPanel" type="Control"]
+offset_right = 1920.0
+offset_bottom = 240.0
+script = ExtResource("1")
+areas = Array[ExtResource("2")]([ExtResource("3"), ExtResource("4")])

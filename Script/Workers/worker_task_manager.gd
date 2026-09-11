@@ -21,6 +21,19 @@ enum TieBreak { OLDEST, NEAREST }
 @export_range(0, 10000, 1) var test_priority: int = 100
 @export_range(0.0, 600.0, 0.1) var test_duration: float = 1.0
 
+@export_group("自动生产")
+@export var automatic_production: bool = false
+@export var production_recipe_id: StringName = &""
+@export var auto_buy_seeds: bool = true
+@export var plant_priority: int = 60
+@export var machine_priority: int = 70
+@export var production_work_duration: float = 1.0
+@export var custom_worker_count_enabled: bool = false
+@export_range(1, 20, 1) var desired_worker_count: int = 1
+var plan_revision: int = 0
+var production_status: String = "自动生产未开启"
+var planner: ProductionPlanner
+
 var tasks: Array[WorkerTask] = []
 var completed_count: int = 0
 var cancelled_count: int = 0
@@ -36,6 +49,7 @@ var _workers: Dictionary = {}
 @onready var navigation: WorkerNavigation = $"../Navigation"
 
 func _ready() -> void:
+	planner = ProductionPlanner.new(self)
 	add_to_group(&"worker_task_managers")
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 
@@ -63,6 +77,8 @@ func scan_tasks() -> void:
 			_release_target(task)
 			task.claimed_by = &""
 			task.worker_ref = null
+	if enabled and automatic_production:
+		planner.scan()
 	if not enabled or not automatic_harvest:
 		return
 	for data in navigation.targets:
@@ -118,6 +134,8 @@ func is_task_valid(task: WorkerTask) -> bool:
 		return false
 	if task.kind == WorkerTask.Kind.HARVEST:
 		return automatic_harvest and data.harvest_enabled and target.can_worker_harvest() and target.worker_crop_revision == task.crop_revision
+	if task.kind >= WorkerTask.Kind.PLANT:
+		return planner.valid(task)
 	return true
 
 func _eligible(task: WorkerTask, worker: Node) -> bool:
@@ -212,3 +230,49 @@ func cancel_all() -> void:
 func _exit_tree() -> void:
 	for task in tasks:
 		_release_target(task)
+
+
+func set_production(enabled_plan: bool, recipe_id: StringName) -> void:
+	automatic_production = enabled_plan
+	production_recipe_id = recipe_id
+	plan_revision += 1
+	for task in tasks.duplicate():
+		if task.kind >= WorkerTask.Kind.PLANT:
+			_remove(task, "生产计划已更改")
+	if automatic_production:
+		automatic_harvest = true
+		for worker in get_workers():
+			worker.config.allowed_task_types |= 28
+	_scan_time = 0.0
+
+func get_workers() -> Array[FactoryWorker]:
+	var result: Array[FactoryWorker] = []
+	for child in get_parent().get_children():
+		if child is FactoryWorker:
+			result.append(child)
+	return result
+
+func set_custom_workers(custom: bool, count: int) -> void:
+	custom_worker_count_enabled = custom
+	desired_worker_count = clampi(count, 1, 20)
+	set_worker_count(desired_worker_count if custom else 1)
+
+func set_worker_count(count: int) -> void:
+	count = clampi(count, 1, 20)
+	var workers := get_workers()
+	while workers.size() > count:
+		var removed: FactoryWorker = workers.pop_back()
+		removed.cancel_current("员工数量减少")
+		_workers.erase(removed.worker_id)
+		get_parent().remove_child(removed)
+		removed.queue_free()
+	while workers.size() < count:
+		var index := workers.size() + 1
+		var worker: FactoryWorker = preload("res://Scene/Workers/worker.tscn").instantiate()
+		worker.name = "Worker" if index == 1 else "Worker_%02d" % index
+		worker.worker_id = StringName("worker_%02d" % index)
+		worker.position = Vector2(84 + (index - 1) * 24, 300)
+		get_parent().add_child(worker)
+		worker.config.display_name = "可可工 %d" % index
+		workers.append(worker)
+	tasks_changed.emit()

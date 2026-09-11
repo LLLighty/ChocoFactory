@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ExplorationObjectData" format=3]
+[ext_resource type="Script" path="res://Script/Exploration/exploration_object_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://Arts/Sales/dark_chocolate.svg" id="2"]
+[resource]
+script = ExtResource("1")
+object_id = &"garden_sign"
+display_name = "花园石碑"
+display_text = "测试成功：你已进入新区域。这里可以继续添加谜题、开关和新的通路。"
+icon = ExtResource("2")
+kind = 0
+target_area_id = &""

@@ -1,0 +1,125 @@
+extends Node
+
+var failures := 0
+var game: Node
+var manager: WorkerTaskManager
+var farms: Array[FarmPlot] = []
+var machines: Array[EssenceExtractor] = []
+
+func check(value: bool, title: String) -> void:
+	if value:
+		print("PASS: " + title)
+	else:
+		failures += 1
+		printerr("FAIL: " + title)
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	call_deferred("run")
+
+func tick() -> void:
+	for farm in farms:
+		farm._process(0.25)
+	for machine in machines:
+		machine._process(0.25)
+	manager._process(0.25)
+	for worker in manager.get_workers():
+		worker._physics_process(0.25)
+	await get_tree().physics_frame
+
+func run() -> void:
+	get_tree().root.size = Vector2i(1920, 1080)
+	SaveManager.save_directory = "C:/Users/hi/Documents/Codex/2026-09-11/wo-x/work/automation-fixture"
+	var restoring := "--restore-auto" in OS.get_cmdline_user_args()
+	if restoring:
+		var saved := SaveManager.read_slot(0)
+		check(not saved.is_empty(), "read automatic production save in fresh process")
+		if saved.is_empty():
+			get_tree().quit(1)
+			return
+		SaveManager.pending = saved.data
+		get_tree().paused = true
+	game = load("res://Scene/main_scene.tscn").instantiate()
+	add_child(game)
+	await game.game_ready
+	get_tree().paused = true
+	manager = game.get_node("WorldRoot/ZoneRoot/WorkerSystem/TaskManager")
+	for node in GameSnapshot.descendants(game):
+		if node is FarmPlot: farms.append(node)
+		if node is EssenceExtractor: machines.append(node)
+	if restoring:
+		check(manager.get_workers().size() == 3 and manager.desired_worker_count == 3, "custom roster restored")
+		check(manager.automatic_production and manager.production_recipe_id == &"dark_chocolate_recipe", "production target restored")
+		check(manager.get_workers()[1].config.move_speed == 1200, "individual worker settings restored")
+	else:
+		manager.set_custom_workers(true, 3)
+		check(manager.get_workers().size() == 3, "custom employee count creates three employees")
+		var ids := {}
+		for worker in manager.get_workers():
+			ids[worker.worker_id] = true
+		check(ids.size() == 3, "employee IDs unique")
+		for worker in manager.get_workers():
+			worker.config.move_speed = 1200
+			worker.config.automatic_tasks = true
+		GameState.inventory.clear()
+		GameState.coins = 5000
+		manager.set_production(true, &"dark_chocolate_recipe")
+		manager.scan_tasks()
+		check(manager.tasks.size() > 0 and manager.tasks[0].kind == WorkerTask.Kind.PLANT, "missing materials schedule planting")
+		check(manager.tasks[0].priority == 60 and manager.harvest_priority == 80 and manager.test_priority == 100, "original priority values and ordering preserved")
+		check(SaveManager.save_slot(0, game), "save plan and dynamic employees")
+	var target_before := GameState.get_item_count(&"dark_chocolate")
+	for i in range(600):
+		await tick()
+		if GameState.get_item_count(&"dark_chocolate") > target_before:
+			break
+	check(GameState.get_item_count(&"dark_chocolate") > target_before, "employees complete buy/plant/harvest/extract/collect/make/collect chain")
+	check(GameState.coins < 5000, "seeds paid for at shop price")
+	if not restoring:
+		# Change to a multi-ingredient recipe and finish it from empty inventory.
+		manager.set_production(false, &"dark_chocolate_recipe")
+		for worker in manager.get_workers(): worker.cancel_current()
+		manager.cancel_all()
+		manager._cooldowns.clear()
+		for farm in farms: farm.reset_plot()
+		for machine in machines: machine.reset_machine()
+		GameState.inventory.clear()
+		var strawberry: EssenceRecipeData
+		for machine in machines:
+			for recipe in machine.available_recipes:
+				if recipe.recipe_id == &"strawberry_essence_recipe": strawberry = recipe
+		var old_ingredients := strawberry.ingredients.duplicate()
+		strawberry.ingredients.append(load("res://Script/Data/EssenceIngredientData/cocoa.tres"))
+		manager.set_production(true, &"strawberry_chocolate_recipe")
+		for i in range(1000):
+			await tick()
+			if GameState.get_item_count(&"strawberry_chocolate") > 0: break
+		check(GameState.get_item_count(&"strawberry_chocolate") > 0, "multi-ingredient strawberry chain completes")
+		strawberry.ingredients.assign(old_ingredients)
+		manager.set_custom_workers(true, 1)
+		check(manager.get_workers().size() == 1, "decreasing employee count releases removed employees")
+		for task in manager.tasks:
+			check(task.claimed_by == &"" or task.claimed_by == &"worker_01", "no orphaned task ownership")
+		manager.set_production(false, &"strawberry_chocolate_recipe")
+		for worker in manager.get_workers(): worker.cancel_current()
+		manager.cancel_all()
+		for farm in farms: farm.reset_plot()
+		for machine in machines: machine.reset_machine()
+		GameState.inventory.clear()
+		GameState.coins = 0
+		manager.set_production(true, &"dark_chocolate_recipe")
+		manager.scan_tasks()
+		check(manager.tasks.is_empty() and manager.production_status.contains("金币不足"), "insufficient coins wait without free resources")
+		manager.auto_buy_seeds = false
+		manager.scan_tasks()
+		check(manager.production_status.contains("等待种苗"), "disabled auto-buy waits for manual seeds")
+		var ui := game.get_node("WorldRoot/ZoneRoot/WorkerSystem/WorkerManagementUI")
+		ui.open_for_worker(manager.get_workers()[0])
+		for i in range(5): await get_tree().process_frame
+		check(ui.get_node("AutomationPanel").visible, "production controls open with employee settings")
+		check(game.interaction_region.get_global_rect().encloses(ui.get_node("AutomationPanel").get_global_rect()), "automation controls fit clickable region")
+		if "--capture" in OS.get_cmdline_user_args():
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_png("C:/Users/hi/Documents/Codex/2026-09-11/wo-x/outputs/automation-preview.png")
+	print("AUTOMATION_FAILURES=", failures)
+	get_tree().quit(failures)

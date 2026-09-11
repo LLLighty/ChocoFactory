@@ -6,7 +6,7 @@ extends Resource
 @export var unlocked: bool = true
 @export var enabled: bool = true
 @export var automatic_tasks: bool = true
-@export_flags("收获农田", "测试任务") var allowed_task_types: int = 3
+@export_flags("收获农田", "测试任务", "种植作物", "启动加工", "收取产物") var allowed_task_types: int = 31
 ## 空数组表示所有目标；填写 WorkerTargetData 的 target_id 可限制负责范围。
 @export var allowed_target_ids: Array[StringName] = []
 ## 阶段1～4只预留容量，收获直接进背包，不使用携带栏。

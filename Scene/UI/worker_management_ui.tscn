@@ -97,3 +97,59 @@ text = "暂停整个游戏（此面板仍可恢复）"
 [node name="Close" type="Button" parent="Panel/Margin/Content"]
 layout_mode = 2
 text = "关闭（员工继续工作）"
+
+[node name="AutomationPanel" type="PanelContainer" parent="."]
+visible = false
+offset_left = 816.0
+offset_top = 640.0
+offset_right = 1276.0
+offset_bottom = 1050.0
+theme_override_styles/panel = SubResource("PanelStyle")
+[node name="Margin" type="MarginContainer" parent="AutomationPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_bottom = 12
+[node name="Content" type="VBoxContainer" parent="AutomationPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+[node name="Title" type="Label" parent="AutomationPanel/Margin/Content"]
+layout_mode = 2
+text = "自动生产与员工数量"
+theme_override_font_sizes/font_size = 20
+[node name="Recipe" type="OptionButton" parent="AutomationPanel/Margin/Content"]
+layout_mode = 2
+[node name="Enabled" type="CheckBox" parent="AutomationPanel/Margin/Content"]
+layout_mode = 2
+text = "自动生产所选巧克力"
+[node name="AutoBuy" type="CheckBox" parent="AutomationPanel/Margin/Content"]
+layout_mode = 2
+text = "种苗不足时按商店价格自动购买"
+[node name="Priority" type="Label" parent="AutomationPanel/Margin/Content"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "沿用原派单规则：收获 / 收取 80，加工 70，种植 60"
+[node name="Status" type="Label" parent="AutomationPanel/Margin/Content"]
+layout_mode = 2
+custom_minimum_size = Vector2(420, 40)
+autowrap_mode = 2
+text = "自动生产未开启"
+[node name="CustomCount" type="CheckBox" parent="AutomationPanel/Margin/Content"]
+layout_mode = 2
+text = "自定义员工数量"
+[node name="CountRow" type="HBoxContainer" parent="AutomationPanel/Margin/Content"]
+layout_mode = 2
+[node name="Count" type="SpinBox" parent="AutomationPanel/Margin/Content/CountRow"]
+layout_mode = 2
+min_value = 1.0
+max_value = 20.0
+value = 1.0
+[node name="Apply" type="Button" parent="AutomationPanel/Margin/Content/CountRow"]
+layout_mode = 2
+text = "应用数量"
+[node name="Hint" type="Label" parent="AutomationPanel/Margin/Content"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "关闭自定义时保留 1 名员工。
+员工数量、配置和生产计划会随存档保存。"

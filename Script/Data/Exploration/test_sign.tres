@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ExplorationObjectData" format=3]
+[ext_resource type="Script" path="res://Script/Exploration/exploration_object_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://Arts/Sales/dark_chocolate.svg" id="2"]
+[resource]
+script = ExtResource("1")
+object_id = &"test_sign"
+display_name = "测试路牌"
+display_text = "这是一段测试文本。欢迎来到巧克力工厂地下步道！向右探索，把库存中的醇黑巧克力交给门上的机关。"
+icon = ExtResource("2")
+kind = 0
+target_area_id = &""

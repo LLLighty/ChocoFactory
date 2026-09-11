@@ -1,0 +1,12 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://Scene/Exploration/explorer.tscn" id="1"]
+[node name="ExplorationMap" type="Node2D"]
+[node name="Ground" type="Line2D" parent="."]
+points = PackedVector2Array(-2400, 30, 4800, 30)
+width = 4.0
+default_color = Color(0.71, 0.58, 0.41, 1)
+[node name="Spawn" type="Marker2D" parent="."]
+position = Vector2(304, 0)
+[node name="Objects" type="Node2D" parent="."]
+[node name="Explorer" parent="." instance=ExtResource("1")]
+position = Vector2(304, 0)

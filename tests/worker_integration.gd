@@ -126,7 +126,7 @@ func run() -> void:
 	plot = prepare_plot()
 	manager.scan_tasks()
 	worker.config.move_speed = 30.0
-	worker.global_position = Vector2(1440, 1000)
+	worker.global_position = navigation.get_zone().to_global(Vector2(1440, 300))
 	worker.config.automatic_tasks = true
 	check(await until(func(): return worker.current_task != null, 100), "employee claims harvest")
 	before = game_state.get_item_count(seed.harvest_item_id)
@@ -222,7 +222,7 @@ func run() -> void:
 	check(worker.state != FactoryWorker.State.STOPPED, "employee can resume after stop")
 	# Unreachable targets and stuck detection.
 	reset_tasks()
-	worker.global_position = Vector2(84, 972)
+	worker.global_position = navigation.get_zone().to_global(Vector2(84, 272))
 	navigation.extra_obstacle_rects = [Rect2(600, 48, 32, 280)]
 	navigation.rebuild()
 	check(not worker.move_to_target(&"sales_counter") and worker.state == FactoryWorker.State.BLOCKED, "unreachable target becomes blocked instead of hanging")
@@ -237,7 +237,7 @@ func run() -> void:
 	worker.config.stuck_timeout = 8.0
 	# Work multiplier and player priority during the working phase.
 	reset_tasks()
-	worker.global_position = Vector2(112, 856)
+	worker.global_position = navigation.get_zone().to_global(Vector2(112, 156))
 	plot = prepare_plot()
 	manager.harvest_duration = 4.0
 	manager.scan_tasks()
@@ -265,7 +265,7 @@ func run() -> void:
 	manager.failures_before_backoff = 3
 	# Changing obstacles during movement forces a replan, not a pass through the wall.
 	reset_tasks()
-	worker.global_position = Vector2(84, 972)
+	worker.global_position = navigation.get_zone().to_global(Vector2(84, 272))
 	worker.config.move_speed = 100.0
 	worker.move_to_target(&"sales_counter")
 	await frames(3)

@@ -207,6 +207,10 @@ func _work(delta: float) -> void:
 		if result.is_empty():
 			cancel_current("农田已被处理，未重复收获")
 			return
+	elif task.kind >= WorkerTask.Kind.PLANT:
+		if not manager.planner.execute(task):
+			_fail("原料或种苗不足，稍后重试")
+			return
 	manager.complete(task, worker_id)
 	completed_count += 1
 	current_task = null

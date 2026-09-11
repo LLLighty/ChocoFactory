@@ -1,5 +1,8 @@
 extends Node
 
+signal game_ready
+var exploration_collapsed: bool = false
+
 
 # 窗口距离桌面底部的距离
 @export var bottom_margin: int = 0
@@ -18,6 +21,17 @@ extends Node
 
 # 场景初始化
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_PAUSABLE
+	# 为下方探索区腾出空间，保留各生产系统的相对坐标。
+	for child in $UILayer.get_children():
+		if child is Control and child != interaction_region:
+			child.position.y -= 240.0
+
+	for ui in get_tree().get_nodes_in_group(&"worker_management_ui"):
+		for child in ui.get_children():
+			if child is Control:
+				child.position.y -= 240.0
+
 	# WindowBackground只作为视觉底板和范围参考，
 	# 不直接接收Godot GUI鼠标事件。
 	interaction_region.mouse_filter = (
@@ -61,8 +75,12 @@ func _ready() -> void:
 	print("窗口尺寸：", get_window().size)
 	print(
 		"鼠标交互区域：",
-		interaction_region.get_global_rect()
+		Rect2(interaction_region.get_global_transform_with_canvas().origin, interaction_region.size)
 	)
+
+	get_tree().auto_accept_quit = false
+	SaveManager.finish_loading(self)
+	game_ready.emit()
 
 
 # 配置系统窗口属性
@@ -149,7 +167,7 @@ func place_window_at_bottom() -> void:
 func update_mouse_passthrough_region() -> void:
 	# 获取底板相对于游戏窗口的矩形。
 	var rect: Rect2 = (
-		interaction_region.get_global_rect()
+		Rect2(interaction_region.get_global_transform_with_canvas().origin, interaction_region.size)
 	)
 
 	# 获取整个游戏窗口的有效矩形。
@@ -220,13 +238,6 @@ func _on_interaction_region_resized() -> void:
 	)
 
 
-# 切换窗口置顶
-func _on_always_on_the_top_check_box_toggled(
-	toggled_on: bool
-) -> void:
-	get_window().always_on_top = toggled_on
-
-
 # 最小化窗口
 func _on_minimize_button_pressed() -> void:
 	get_window().mode = Window.MODE_MINIMIZED
@@ -251,7 +262,39 @@ func _on_drag_button_gui_input(
 		DisplayServer.window_start_drag()
 
 
-# 退出游戏
-func _on_exit_button_pressed() -> void:
-	get_tree().quit()
-	
+func _toggle_exploration() -> void:
+	set_exploration_collapsed(not exploration_collapsed)
+
+func set_exploration_collapsed(collapsed: bool) -> void:
+	if exploration_collapsed == collapsed:
+		return
+	exploration_collapsed = collapsed
+	var shift := 240.0 if collapsed else -240.0
+	$ExplorationLayer/ExplorationPanel.visible = not collapsed
+	$ExplorationLayer/ExplorationPanel.process_mode = Node.PROCESS_MODE_DISABLED if collapsed else Node.PROCESS_MODE_INHERIT
+	$WorldRoot.position.y += shift
+	for child in $UILayer.get_children():
+		if child is Control and child != interaction_region:
+			child.position.y += shift
+	interaction_region.offset_top += shift
+	for ui in get_tree().get_nodes_in_group(&"worker_management_ui"):
+		for child in ui.get_children():
+			if child is Control:
+				child.position.y += shift
+	# World coordinates changed: rebuild routes without losing the current task.
+	var workers := $WorldRoot/ZoneRoot/WorkerSystem
+	workers.get_node("Navigation").rebuild()
+	for worker in workers.get_children():
+		if worker is FactoryWorker:
+			worker._progress_position = worker.global_position
+	$UILayer/InteractiveFrame/WindowSettings/ExplorationToggle.text = "展开探索 ▴" if collapsed else "收起探索 ▾"
+	update_mouse_passthrough_region()
+	if not collapsed:
+		$ExplorationLayer/ExplorationPanel.grab_focus()
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and is_node_ready():
+		var menu := $PauseLayer/PauseMenu
+		if not menu.visible:
+			menu.open_menu()
+		menu.show_slots("quit")

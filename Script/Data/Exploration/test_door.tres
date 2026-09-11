@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ExplorationObjectData" format=3]
+[ext_resource type="Script" path="res://Script/Exploration/exploration_object_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://Arts/Sales/dark_chocolate.svg" id="2"]
+[ext_resource type="Resource" path="res://Script/Data/ChocolateProductData/dark_chocolate.tres" id="3"]
+[resource]
+script = ExtResource("1")
+object_id = &"test_door"
+display_name = "巧克力机关门"
+display_text = "门上的凹槽散发着可可香气。交付后可进入可可花园。"
+icon = ExtResource("2")
+kind = 2
+target_area_id = &"garden"
+required_chocolate = ExtResource("3")
+required_amount = 1

@@ -11,12 +11,13 @@ config_version=5
 [application]
 
 config/name="ChocoFac"
-run/main_scene="uid://ci1eme36i5mkp"
+run/main_scene="res://Scene/UI/main_menu.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://icon.svg"
 
 [autoload]
 
+SaveManager="*res://Script/System/save_manager.gd"
 GameState="*uid://cpt8fugdavruu"
 
 [display]

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ExplorationAreaData" format=3 uid="uid://dev1w5d8l8mla"]
+
+[ext_resource type="Script" uid="uid://0w1fh8stu02u" path="res://Script/Exploration/exploration_area_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://Scene/Exploration/Maps/courtyard.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+area_id = &"courtyard"
+display_name = "工厂步道"
+background_color = Color(0.12, 0.19, 0.24, 1)
+map_scene = ExtResource("2")
