@@ -1,0 +1,30 @@
+[gd_scene format=3 uid="uid://ccjxrlk386gh6"]
+
+[ext_resource type="Script" uid="uid://dir2tue1737mt" path="res://Scene/UI/sees_picker_ui.gd" id="1_evhly"]
+
+[node name="SeesPickerUI" type="PanelContainer" unique_id=390308827]
+visible = false
+offset_right = 40.0
+offset_bottom = 40.0
+script = ExtResource("1_evhly")
+
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=369102849]
+layout_mode = 2
+
+[node name="PickerContent" type="VBoxContainer" parent="MarginContainer" unique_id=59972459]
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="MarginContainer/PickerContent" unique_id=1436716328]
+layout_mode = 2
+text = "请选择要种植的种苗"
+
+[node name="SeedGrid" type="GridContainer" parent="MarginContainer/PickerContent" unique_id=727451343]
+layout_mode = 2
+columns = 4
+
+[node name="MessageLabel" type="Label" parent="MarginContainer/PickerContent" unique_id=261277778]
+layout_mode = 2
+
+[node name="CancelButton" type="Button" parent="MarginContainer/PickerContent" unique_id=160425711]
+layout_mode = 2
+text = "取消"

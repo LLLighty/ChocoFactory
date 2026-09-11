@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="EssenceIngredientData" format=3 uid="uid://bnf80shhk4tgw"]
+
+[ext_resource type="Script" uid="uid://bxy51osss82bh" path="res://Script/essence_ingredient_data.gd" id="1_3hkk8"]
+
+[resource]
+script = ExtResource("1_3hkk8")
+item_id = &"mint"
+display_name = "薄荷"
+metadata/_custom_type_script = "uid://bxy51osss82bh"

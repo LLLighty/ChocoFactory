@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="EssenceIngredientData" format=3 uid="uid://ig0ndgp7il22"]
+
+[ext_resource type="Script" uid="uid://bxy51osss82bh" path="res://Script/essence_ingredient_data.gd" id="1_ioii0"]
+
+[resource]
+script = ExtResource("1_ioii0")
+item_id = &"strawberry"
+display_name = "草莓"
+metadata/_custom_type_script = "uid://bxy51osss82bh"

@@ -1,0 +1,50 @@
+[gd_scene load_steps=10 format=3]
+[ext_resource type="Script" path="res://Script/sales_counter.gd" id="1"]
+[ext_resource type="Script" path="res://Script/chocolate_product_data.gd" id="2"]
+[ext_resource type="Resource" path="res://Script/Data/ChocolateProductData/dark_chocolate.tres" id="3"]
+[ext_resource type="Resource" path="res://Script/Data/ChocolateProductData/white_chocolate.tres" id="4"]
+[ext_resource type="Resource" path="res://Script/Data/ChocolateProductData/strawberry_chocolate.tres" id="5"]
+[ext_resource type="Resource" path="res://Script/Data/ChocolateProductData/mint_chocolate.tres" id="6"]
+[ext_resource type="Script" path="res://Script/customer_profile_data.gd" id="7"]
+[ext_resource type="Resource" path="res://Script/Data/CustomerProfileData/customer_a.tres" id="8"]
+[ext_resource type="Resource" path="res://Script/Data/CustomerProfileData/customer_b.tres" id="9"]
+[node name="SalesCounter" type="Node2D"]
+script = ExtResource("1")
+sellable_products = Array[ExtResource("2")]([ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6")])
+customer_profiles = Array[ExtResource("7")]([ExtResource("8"), ExtResource("9")])
+[node name="Header" type="HBoxContainer" parent="."]
+offset_left = 32.0
+offset_top = 12.0
+offset_right = 600.0
+offset_bottom = 50.0
+mouse_filter = 2
+theme_override_constants/separation = 16
+[node name="TitleLabel" type="Label" parent="Header"]
+layout_mode = 2
+text = "巧克力柜台"
+theme_override_font_sizes/font_size = 22
+[node name="CoinsLabel" type="Label" parent="Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_alignment = 2
+[node name="ManageButton" type="Button" parent="Header"]
+layout_mode = 2
+text = "上架 / 管理"
+[node name="Footer" type="VBoxContainer" parent="."]
+offset_left = 32.0
+offset_top = 304.0
+offset_right = 600.0
+offset_bottom = 354.0
+mouse_filter = 2
+[node name="StatusLabel" type="Label" parent="Footer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "暂无商品 · 点击空位上架"
+text_overrun_behavior = 3
+[node name="SaleProgressBar" type="ProgressBar" parent="Footer"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+mouse_filter = 2
+show_percentage = false
+[node name="WorkPoint" type="Marker2D" parent="."]
+position = Vector2(160, 300)

@@ -1,0 +1,38 @@
+[gd_scene format=3 uid="uid://l46mccwxctbe"]
+
+[ext_resource type="Script" uid="uid://d34xekokpss6w" path="res://Script/farm_plot.gd" id="1_iatf1"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_1fksb"]
+size = Vector2(64, 64)
+
+[node name="FarmPlot" type="Area2D" unique_id=344512345]
+script = ExtResource("1_iatf1")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=641564926]
+position = Vector2(32, 32)
+shape = SubResource("RectangleShape2D_1fksb")
+debug_color = Color(0, 0.6, 0.69803923, 0.8862745)
+
+[node name="PlotVisual" type="ColorRect" parent="." unique_id=1046864666]
+mouse_filter = 2
+offset_right = 64.0
+offset_bottom = 64.0
+color = Color(0.16078432, 0.43529412, 0.22352941, 0.5921569)
+
+[node name="StateLabel" type="Label" parent="." unique_id=769405798]
+offset_right = 64.0
+offset_bottom = 48.0
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 10
+
+[node name="WorkPoint" type="Marker2D" parent="." unique_id=477143265]
+position = Vector2(32, 56)
+
+[node name="GrowthBar" type="ProgressBar" parent="." unique_id=1275159809]
+offset_left = 8.0
+offset_top = 56.0
+offset_right = 57.440002
+offset_bottom = 64.08
+mouse_filter = 2
+max_value = 5.0
+show_percentage = false

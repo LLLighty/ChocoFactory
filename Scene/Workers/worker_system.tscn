@@ -1,0 +1,96 @@
+[gd_scene load_steps=16 format=3]
+[ext_resource type="Script" path="res://Script/Workers/worker_navigation.gd" id="1"]
+[ext_resource type="Script" path="res://Script/Workers/worker_task_manager.gd" id="2"]
+[ext_resource type="Script" path="res://Script/Workers/worker_target_data.gd" id="3"]
+[ext_resource type="PackedScene" path="res://Scene/Workers/worker.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://Scene/UI/worker_management_ui.tscn" id="5"]
+
+[sub_resource type="Resource" id="Target_1"]
+script = ExtResource("3")
+target_id = &"farm_1"
+display_name = "农田1"
+target_path = NodePath("ManufactureZone/FarmPlot")
+visual_path = NodePath("PlotVisual")
+
+
+[sub_resource type="Resource" id="Target_2"]
+script = ExtResource("3")
+target_id = &"farm_2"
+display_name = "农田2"
+target_path = NodePath("ManufactureZone/FarmPlot2")
+visual_path = NodePath("PlotVisual")
+
+
+[sub_resource type="Resource" id="Target_3"]
+script = ExtResource("3")
+target_id = &"farm_3"
+display_name = "农田3"
+target_path = NodePath("ManufactureZone/FarmPlot3")
+visual_path = NodePath("PlotVisual")
+
+
+[sub_resource type="Resource" id="Target_4"]
+script = ExtResource("3")
+target_id = &"farm_4"
+display_name = "农田4"
+target_path = NodePath("ManufactureZone/FarmPlot4")
+visual_path = NodePath("PlotVisual")
+
+
+[sub_resource type="Resource" id="Target_5"]
+script = ExtResource("3")
+target_id = &"farm_5"
+display_name = "农田5"
+target_path = NodePath("ManufactureZone/FarmPlot5")
+visual_path = NodePath("PlotVisual")
+
+
+[sub_resource type="Resource" id="Target_6"]
+script = ExtResource("3")
+target_id = &"farm_6"
+display_name = "农田6"
+target_path = NodePath("ManufactureZone/FarmPlot6")
+visual_path = NodePath("PlotVisual")
+
+
+[sub_resource type="Resource" id="Target_7"]
+script = ExtResource("3")
+target_id = &"extractor"
+display_name = "精粹提取机"
+target_path = NodePath("EssenceExtractor")
+visual_path = NodePath("MachinePanel")
+harvest_enabled = false
+
+[sub_resource type="Resource" id="Target_8"]
+script = ExtResource("3")
+target_id = &"chocolate_maker"
+display_name = "巧克力制作机"
+target_path = NodePath("ChocolateMaker")
+visual_path = NodePath("MachinePanel")
+harvest_enabled = false
+
+[sub_resource type="Resource" id="Target_9"]
+script = ExtResource("3")
+target_id = &"sales_counter"
+display_name = "销售柜台"
+target_path = NodePath("SalesZone/SalesCounter")
+visual_path = NodePath("")
+harvest_enabled = false
+blocks_navigation = false
+work_point_mode = 0
+work_offset = Vector2(0, 0)
+
+[node name="WorkerSystem" type="Node2D"]
+
+[node name="Navigation" type="Node2D" parent="."]
+script = ExtResource("1")
+targets = Array[ExtResource("3")]([SubResource("Target_1"), SubResource("Target_2"), SubResource("Target_3"), SubResource("Target_4"), SubResource("Target_5"), SubResource("Target_6"), SubResource("Target_7"), SubResource("Target_8"), SubResource("Target_9")])
+extra_obstacle_paths = Array[NodePath]([NodePath("SalesZone/Shelves/Shelf01"), NodePath("SalesZone/Shelves/Shelf02"), NodePath("SalesZone/Shelves/Shelf03"), NodePath("SalesZone/Shelves/Shelf04"), NodePath("SalesZone/Shelves/Shelf05"), NodePath("SalesZone/Shelves/Shelf06")])
+
+[node name="TaskManager" type="Node" parent="."]
+script = ExtResource("2")
+
+[node name="Worker" parent="." instance=ExtResource("4")]
+position = Vector2(84, 272)
+
+[node name="WorkerManagementUI" parent="." instance=ExtResource("5")]

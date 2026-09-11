@@ -1,0 +1,251 @@
+[gd_scene format=3 uid="uid://ci1eme36i5mkp"]
+
+[ext_resource type="Script" uid="uid://kxjo1g5e20lt" path="res://Script/main_scene.gd" id="1_j4qrl"]
+[ext_resource type="PackedScene" uid="uid://l46mccwxctbe" path="res://Scene/farm_plot.tscn" id="2_06yma"]
+[ext_resource type="PackedScene" uid="uid://7vgbi8so75xm" path="res://Scene/essence_extractor.tscn" id="2_lttqn"]
+[ext_resource type="PackedScene" uid="uid://ch1c3yocn5owm" path="res://Scene/UI/shop_ui.tscn" id="3_4kvl3"]
+[ext_resource type="PackedScene" uid="uid://ccjxrlk386gh6" path="res://Scene/UI/sees_picker_ui.tscn" id="4_4kvl3"]
+[ext_resource type="PackedScene" uid="uid://vu6plau2saek" path="res://Scene/UI/essence_recipe_picker_ui.tscn" id="6_lee88"]
+[ext_resource type="Script" uid="uid://dbdhrmddi2vue" path="res://Script/sales_counter_slot.gd" id="20_sales_slot"]
+[ext_resource type="PackedScene" path="res://Scene/sales_counter.tscn" id="21_sales_counter"]
+[ext_resource type="PackedScene" path="res://Scene/UI/counter_stock_picker_ui.tscn" id="22_stock_picker"]
+[ext_resource type="PackedScene" path="res://Scene/chocolate_maker.tscn" id="23_maker"]
+[ext_resource type="PackedScene" path="res://Scene/UI/chocolate_recipe_picker_ui.tscn" id="24_chocolate_picker"]
+[ext_resource type="PackedScene" path="res://Scene/Workers/worker_system.tscn" id="30_worker_system"]
+
+[node name="MainScene" type="Node2D" unique_id=771740777]
+script = ExtResource("1_j4qrl")
+
+[node name="WorldRoot" type="Node2D" parent="." unique_id=1561565454]
+
+[node name="ZoneRoot" type="Node2D" parent="WorldRoot" unique_id=1245118189]
+position = Vector2(0, 700)
+
+[node name="SharedFloor" type="ColorRect" parent="WorldRoot/ZoneRoot" unique_id=284633549]
+offset_top = 60.0
+offset_right = 1920.0
+offset_bottom = 300.0
+mouse_filter = 2
+
+[node name="DebugBackground" type="ColorRect" parent="WorldRoot/ZoneRoot" unique_id=1511758522]
+offset_left = 640.0
+offset_top = 28.0
+offset_right = 1280.0
+offset_bottom = 328.0
+mouse_filter = 2
+color = Color(0.82568973, 0.6753242, 0.45936167, 0.8)
+
+[node name="EssenceExtractor" parent="WorldRoot/ZoneRoot" unique_id=984294762 instance=ExtResource("2_lttqn")]
+position = Vector2(768, 108)
+
+[node name="ChocolateMaker" parent="WorldRoot/ZoneRoot" unique_id=728003788 instance=ExtResource("23_maker")]
+position = Vector2(1020, 108)
+
+[node name="ManufactureZone" type="Node2D" parent="WorldRoot/ZoneRoot" unique_id=1932312908]
+
+[node name="DebugBackground" type="ColorRect" parent="WorldRoot/ZoneRoot/ManufactureZone" unique_id=99109215]
+offset_top = 28.0
+offset_right = 640.0
+offset_bottom = 328.0
+mouse_filter = 2
+color = Color(0.78831214, 1, 0.7977218, 0.5647059)
+
+[node name="FarmPlot" parent="WorldRoot/ZoneRoot/ManufactureZone" unique_id=344512345 instance=ExtResource("2_06yma")]
+position = Vector2(80, 84)
+
+[node name="FarmPlot2" parent="WorldRoot/ZoneRoot/ManufactureZone" unique_id=148669576 instance=ExtResource("2_06yma")]
+position = Vector2(176, 84)
+
+[node name="FarmPlot3" parent="WorldRoot/ZoneRoot/ManufactureZone" unique_id=1372836580 instance=ExtResource("2_06yma")]
+position = Vector2(272, 84)
+
+[node name="FarmPlot4" parent="WorldRoot/ZoneRoot/ManufactureZone" unique_id=944180132 instance=ExtResource("2_06yma")]
+position = Vector2(272, 164)
+
+[node name="FarmPlot5" parent="WorldRoot/ZoneRoot/ManufactureZone" unique_id=347678375 instance=ExtResource("2_06yma")]
+position = Vector2(176, 164)
+
+[node name="FarmPlot6" parent="WorldRoot/ZoneRoot/ManufactureZone" unique_id=746790064 instance=ExtResource("2_06yma")]
+position = Vector2(80, 164)
+
+[node name="SalesZone" type="Node2D" parent="WorldRoot/ZoneRoot" unique_id=797560463]
+position = Vector2(1280, 0)
+
+[node name="DebugBackground" type="ColorRect" parent="WorldRoot/ZoneRoot/SalesZone" unique_id=1227469610]
+offset_top = 4.0
+offset_right = 640.0
+offset_bottom = 304.0
+mouse_filter = 2
+color = Color(1, 0.28235295, 0.03529412, 0.5647059)
+
+[node name="Shelves" type="Node2D" parent="WorldRoot/ZoneRoot/SalesZone" unique_id=1773665335]
+position = Vector2(128, -4)
+
+[node name="Shelf01" type="ColorRect" parent="WorldRoot/ZoneRoot/SalesZone/Shelves" unique_id=1668452405]
+custom_minimum_size = Vector2(64, 64)
+offset_left = 64.0
+offset_top = 68.0
+offset_right = 104.0
+offset_bottom = 108.0
+color = Color(0.56992173, 0.99999994, 0.93454915, 1)
+script = ExtResource("20_sales_slot")
+
+[node name="Marker2D" type="Marker2D" parent="WorldRoot/ZoneRoot/SalesZone/Shelves/Shelf01" unique_id=296305871]
+position = Vector2(32, 60)
+
+[node name="Shelf02" type="ColorRect" parent="WorldRoot/ZoneRoot/SalesZone/Shelves" unique_id=1780796489]
+custom_minimum_size = Vector2(64, 64)
+offset_left = 192.0
+offset_top = 68.0
+offset_right = 256.0
+offset_bottom = 132.0
+color = Color(0.56992173, 0.99999994, 0.93454915, 1)
+script = ExtResource("20_sales_slot")
+
+[node name="Marker2D" type="Marker2D" parent="WorldRoot/ZoneRoot/SalesZone/Shelves/Shelf02" unique_id=1421478545]
+position = Vector2(32, 60)
+
+[node name="Shelf03" type="ColorRect" parent="WorldRoot/ZoneRoot/SalesZone/Shelves" unique_id=2103784775]
+custom_minimum_size = Vector2(64, 64)
+offset_left = 320.0
+offset_top = 68.0
+offset_right = 384.0
+offset_bottom = 132.0
+color = Color(0.56992173, 0.99999994, 0.93454915, 1)
+script = ExtResource("20_sales_slot")
+
+[node name="Marker2D" type="Marker2D" parent="WorldRoot/ZoneRoot/SalesZone/Shelves/Shelf03" unique_id=492764758]
+position = Vector2(32, 60)
+
+[node name="Shelf04" type="ColorRect" parent="WorldRoot/ZoneRoot/SalesZone/Shelves" unique_id=375922340]
+custom_minimum_size = Vector2(64, 64)
+offset_left = 320.0
+offset_top = 196.0
+offset_right = 384.0
+offset_bottom = 260.0
+color = Color(0.56992173, 0.99999994, 0.93454915, 1)
+script = ExtResource("20_sales_slot")
+
+[node name="Marker2D" type="Marker2D" parent="WorldRoot/ZoneRoot/SalesZone/Shelves/Shelf04" unique_id=1591694730]
+position = Vector2(32, 60)
+
+[node name="Shelf05" type="ColorRect" parent="WorldRoot/ZoneRoot/SalesZone/Shelves" unique_id=170829332]
+custom_minimum_size = Vector2(64, 64)
+offset_left = 192.0
+offset_top = 196.0
+offset_right = 256.0
+offset_bottom = 260.0
+color = Color(0.56992173, 0.99999994, 0.93454915, 1)
+script = ExtResource("20_sales_slot")
+
+[node name="Marker2D" type="Marker2D" parent="WorldRoot/ZoneRoot/SalesZone/Shelves/Shelf05" unique_id=749348536]
+position = Vector2(32, 60)
+
+[node name="Shelf06" type="ColorRect" parent="WorldRoot/ZoneRoot/SalesZone/Shelves" unique_id=149798959]
+custom_minimum_size = Vector2(64, 64)
+offset_left = 64.0
+offset_top = 196.0
+offset_right = 128.0
+offset_bottom = 260.0
+color = Color(0.56992173, 0.99999994, 0.93454915, 1)
+script = ExtResource("20_sales_slot")
+
+[node name="Marker2D" type="Marker2D" parent="WorldRoot/ZoneRoot/SalesZone/Shelves/Shelf06" unique_id=1095300332]
+position = Vector2(32, 60)
+
+[node name="SalesCounter" parent="WorldRoot/ZoneRoot/SalesZone" unique_id=863453127 instance=ExtResource("21_sales_counter")]
+
+[node name="WorkerSystem" parent="WorldRoot/ZoneRoot" unique_id=1552248185 instance=ExtResource("30_worker_system")]
+
+[node name="WorkerPreview" type="Node2D" parent="WorldRoot/ZoneRoot" unique_id=1238676480]
+visible = false
+
+[node name="ColorRect" type="ColorRect" parent="WorldRoot/ZoneRoot/WorkerPreview" unique_id=1668468112]
+offset_left = 72.0
+offset_top = 244.0
+offset_right = 92.0
+offset_bottom = 294.0
+color = Color(0.63365614, 0.27796328, 1, 1)
+
+[node name="UILayer" type="CanvasLayer" parent="." unique_id=175592873]
+
+[node name="WindowBackground" type="PanelContainer" parent="UILayer" unique_id=1707583987]
+custom_minimum_size = Vector2(0, 450)
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -31.0
+grow_horizontal = 2
+grow_vertical = 0
+size_flags_vertical = 8
+mouse_filter = 2
+
+[node name="InteractiveFrame" type="MarginContainer" parent="UILayer" unique_id=465456332]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(1920, 450)
+offset_top = 632.0
+offset_right = 1920.0
+offset_bottom = 932.0
+mouse_filter = 2
+
+[node name="GameSettings" type="HBoxContainer" parent="UILayer/InteractiveFrame" unique_id=250816059]
+layout_mode = 2
+mouse_filter = 2
+alignment = 1
+
+[node name="AlwaysOnTheTopCheckBox" type="CheckBox" parent="UILayer/InteractiveFrame/GameSettings" unique_id=847329505]
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 8
+text = "置顶"
+
+[node name="ExitButton" type="Button" parent="UILayer/InteractiveFrame/GameSettings" unique_id=512448247]
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 8
+text = "退出"
+
+[node name="WindowSettings" type="HBoxContainer" parent="UILayer/InteractiveFrame" unique_id=608251839]
+layout_mode = 2
+size_flags_vertical = 0
+mouse_filter = 2
+alignment = 2
+
+[node name="MinimizeButton" type="Button" parent="UILayer/InteractiveFrame/WindowSettings" unique_id=979297296]
+custom_minimum_size = Vector2(30, 30)
+layout_mode = 2
+size_flags_vertical = 0
+text = "-"
+
+[node name="DragButton" type="Button" parent="UILayer/InteractiveFrame/WindowSettings" unique_id=45710233]
+custom_minimum_size = Vector2(30, 30)
+layout_mode = 2
+size_flags_vertical = 0
+focus_mode = 0
+mouse_default_cursor_shape = 13
+text = "按住拖动"
+
+[node name="ShopUI" parent="UILayer" unique_id=1267291482 instance=ExtResource("3_4kvl3")]
+
+[node name="SeedPickerUI" parent="UILayer" unique_id=390308827 instance=ExtResource("4_4kvl3")]
+visible = true
+offset_left = 48.0
+offset_top = 656.0
+offset_right = 192.0
+offset_bottom = 745.0
+
+[node name="EssenceRecipePickerUI" parent="UILayer" unique_id=1283834751 instance=ExtResource("6_lee88")]
+offset_left = 640.0
+offset_top = 650.0
+offset_right = 640.0
+offset_bottom = 650.0
+
+[node name="ChocolateRecipePickerUI" parent="UILayer" unique_id=858695337 instance=ExtResource("24_chocolate_picker")]
+
+[node name="CounterStockPickerUI" parent="UILayer" unique_id=1808227828 instance=ExtResource("22_stock_picker")]
+
+[connection signal="toggled" from="UILayer/InteractiveFrame/GameSettings/AlwaysOnTheTopCheckBox" to="." method="_on_always_on_the_top_check_box_toggled"]
+[connection signal="pressed" from="UILayer/InteractiveFrame/GameSettings/ExitButton" to="." method="_on_exit_button_pressed"]
+[connection signal="pressed" from="UILayer/InteractiveFrame/WindowSettings/MinimizeButton" to="." method="_on_minimize_button_pressed"]
+[connection signal="gui_input" from="UILayer/InteractiveFrame/WindowSettings/DragButton" to="." method="_on_drag_button_gui_input"]

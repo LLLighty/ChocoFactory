@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EssenceRecipeData" format=3 uid="uid://pnrfsm7p1r2o"]
+
+[ext_resource type="Script" uid="uid://bxy51osss82bh" path="res://Script/essence_ingredient_data.gd" id="1_i6g6y"]
+[ext_resource type="Resource" uid="uid://bnf80shhk4tgw" path="res://Script/Data/EssenceIngredientData/mint.tres" id="2_2c8gx"]
+[ext_resource type="Script" uid="uid://bkmqf78rnbn1" path="res://Script/essence_recipe_data.gd" id="2_fg4cd"]
+
+[resource]
+script = ExtResource("2_fg4cd")
+recipe_id = &"mint_essence_recipe"
+display_name = "薄荷精粹"
+ingredients = Array[ExtResource("1_i6g6y")]([ExtResource("2_2c8gx")])
+output_item_id = &"mint_essence"
+metadata/_custom_type_script = "uid://bkmqf78rnbn1"

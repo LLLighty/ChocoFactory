@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EssenceRecipeData" format=3 uid="uid://cj0ya6xea4h78"]
+
+[ext_resource type="Script" uid="uid://bxy51osss82bh" path="res://Script/essence_ingredient_data.gd" id="1_ook5p"]
+[ext_resource type="Script" uid="uid://bkmqf78rnbn1" path="res://Script/essence_recipe_data.gd" id="2_4d750"]
+[ext_resource type="Resource" uid="uid://ig0ndgp7il22" path="res://Script/Data/EssenceIngredientData/strawberry.tres" id="2_x2ida"]
+
+[resource]
+script = ExtResource("2_4d750")
+recipe_id = &"strawberry_essence_recipe"
+display_name = "草莓精粹"
+ingredients = Array[ExtResource("1_ook5p")]([ExtResource("2_x2ida")])
+output_item_id = &"strawberry_essence"
+metadata/_custom_type_script = "uid://bkmqf78rnbn1"

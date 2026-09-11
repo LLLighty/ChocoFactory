@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="EssenceIngredientData" format=3 uid="uid://drdgxd432qslq"]
+
+[ext_resource type="Script" uid="uid://bxy51osss82bh" path="res://Script/essence_ingredient_data.gd" id="1_u61ct"]
+
+[resource]
+script = ExtResource("1_u61ct")
+item_id = &"milk"
+display_name = "牛奶"
+metadata/_custom_type_script = "uid://bxy51osss82bh"

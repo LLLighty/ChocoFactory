@@ -1,0 +1,62 @@
+[gd_scene format=3 uid="uid://7vgbi8so75xm"]
+
+[ext_resource type="Script" uid="uid://bm6mv5aumi10s" path="res://Script/production_zone.gd" id="1_thn1n"]
+[ext_resource type="Script" uid="uid://bkmqf78rnbn1" path="res://Script/essence_recipe_data.gd" id="2_g354c"]
+[ext_resource type="Resource" uid="uid://b5lhptvgrs466" path="res://Script/Data/EssenceRecipeData/dark_essence_recipe.tres" id="3_g8kru"]
+[ext_resource type="Resource" uid="uid://pnrfsm7p1r2o" path="res://Script/Data/EssenceRecipeData/mint_essence_recipe.tres" id="4_oojyl"]
+[ext_resource type="Resource" uid="uid://cj0ya6xea4h78" path="res://Script/Data/EssenceRecipeData/strawberry_essence_recipe.tres" id="5_vyk5e"]
+[ext_resource type="Resource" uid="uid://ct3n7oxrp4b8e" path="res://Script/Data/EssenceRecipeData/white_essence_recipe.tres" id="6_iey4b"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_1fksb"]
+size = Vector2(48, 122)
+
+[node name="EssenceExtractor" type="Area2D" unique_id=984294762]
+script = ExtResource("1_thn1n")
+available_recipes = Array[ExtResource("2_g354c")]([ExtResource("3_g8kru"), ExtResource("4_oojyl"), ExtResource("5_vyk5e"), ExtResource("6_iey4b")])
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=2033071287]
+position = Vector2(24, 61)
+shape = SubResource("RectangleShape2D_1fksb")
+
+[node name="MachinePanel" type="PanelContainer" parent="." unique_id=1714987462]
+offset_right = 40.0
+offset_bottom = 89.0
+mouse_filter = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="MachinePanel" unique_id=1270274779]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="MachineContent" type="VBoxContainer" parent="MachinePanel/MarginContainer" unique_id=1001173128]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="TitleLabel" type="Label" parent="MachinePanel/MarginContainer/MachineContent" unique_id=877819767]
+layout_mode = 2
+
+[node name="IngredientIcons" type="HBoxContainer" parent="MachinePanel/MarginContainer/MachineContent" unique_id=985499583]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="StateLabel" type="Label" parent="MachinePanel/MarginContainer/MachineContent" unique_id=1627593273]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ProgressBar" type="ProgressBar" parent="MachinePanel/MarginContainer/MachineContent" unique_id=1412251924]
+layout_mode = 2
+mouse_filter = 2
+max_value = 10.0
+show_percentage = false
+
+[node name="OutputIcon" type="TextureRect" parent="MachinePanel/MarginContainer/MachineContent" unique_id=1178907737]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="WorkPoint" type="Marker2D" parent="." unique_id=2120966994]
+position = Vector2(24, 128)

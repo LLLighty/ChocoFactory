@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="EssenceIngredientData" format=3 uid="uid://b2iy20mov6yxe"]
+
+[ext_resource type="Script" uid="uid://bxy51osss82bh" path="res://Script/essence_ingredient_data.gd" id="1_vu05q"]
+
+[resource]
+script = ExtResource("1_vu05q")
+item_id = &"cocoa"
+display_name = "可可果"
+metadata/_custom_type_script = "uid://bxy51osss82bh"

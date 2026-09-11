@@ -1,0 +1,11 @@
+[gd_scene load_steps=8 format=3]
+[ext_resource type="PackedScene" path="res://Scene/essence_extractor.tscn" id="1"]
+[ext_resource type="Script" path="res://Script/chocolate_maker.gd" id="2"]
+[ext_resource type="Script" path="res://Script/essence_recipe_data.gd" id="3"]
+[ext_resource type="Resource" path="res://Script/Data/ChocolateRecipeData/dark_chocolate_recipe.tres" id="4"]
+[ext_resource type="Resource" path="res://Script/Data/ChocolateRecipeData/white_chocolate_recipe.tres" id="5"]
+[ext_resource type="Resource" path="res://Script/Data/ChocolateRecipeData/strawberry_chocolate_recipe.tres" id="6"]
+[ext_resource type="Resource" path="res://Script/Data/ChocolateRecipeData/mint_chocolate_recipe.tres" id="7"]
+[node name="ChocolateMaker" instance=ExtResource("1")]
+script = ExtResource("2")
+available_recipes = Array[ExtResource("3")]([ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7")])

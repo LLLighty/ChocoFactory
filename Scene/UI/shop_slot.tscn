@@ -1,0 +1,59 @@
+[gd_scene format=3 uid="uid://duytss8eaxuxs"]
+
+[ext_resource type="Script" uid="uid://bhytrguu1tl01" path="res://Arts/Icons/Choco/shop_slot.gd" id="1_fsips"]
+
+[node name="ShopSlot" type="Button" unique_id=1791484503]
+custom_minimum_size = Vector2(160, 160)
+offset_right = 160.0
+offset_bottom = 190.0
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource("1_fsips")
+
+[node name="Content" type="VBoxContainer" parent="." unique_id=850917858]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = 2.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="ItemIcon" type="TextureRect" parent="Content" unique_id=1788923409]
+custom_minimum_size = Vector2(72, 72)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="NameLabel" type="Label" parent="Content" unique_id=328566250]
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="PriceLabel" type="Label" parent="Content" unique_id=863384408]
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="OwnedLabel" type="Label" parent="Content" unique_id=560198376]
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="LockOverlay" type="ColorRect" parent="." unique_id=1559671393]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = 2.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0.34901962)
+
+[node name="LockLabel" type="Label" parent="LockOverlay" unique_id=1762750940]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 64.0
+offset_right = 136.0
+offset_bottom = 128.0

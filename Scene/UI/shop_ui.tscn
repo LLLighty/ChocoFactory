@@ -1,0 +1,62 @@
+[gd_scene format=3 uid="uid://ch1c3yocn5owm"]
+
+[ext_resource type="Script" uid="uid://dvjshrgt4oik3" path="res://Script/shop_ui.gd" id="1_i8ip8"]
+[ext_resource type="PackedScene" uid="uid://duytss8eaxuxs" path="res://Scene/UI/shop_slot.tscn" id="2_ganle"]
+[ext_resource type="Script" uid="uid://cxafj1mk4eco8" path="res://Script/Data/shop_item_data.gd" id="3_v8bss"]
+[ext_resource type="Resource" uid="uid://dg2qj3h38qaei" path="res://Script/Data/SeedData/cocoa_seed.tres" id="4_55fv0"]
+[ext_resource type="Resource" uid="uid://ct5r1cldofddf" path="res://Script/Data/SeedData/milk_seed.tres" id="5_ghx6y"]
+[ext_resource type="Resource" uid="uid://q7oy4v37uq6q" path="res://Script/Data/SeedData/mint_seed.tres" id="6_fwbtm"]
+[ext_resource type="Resource" uid="uid://cs7alel8iq0my" path="res://Script/Data/SeedData/strawberry_seed.tres" id="7_ugi87"]
+
+[node name="ShopUI" type="Control" unique_id=1267291482]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 528.0
+offset_top = 848.0
+offset_right = 568.0
+offset_bottom = 888.0
+mouse_filter = 2
+script = ExtResource("1_i8ip8")
+slot_scene = ExtResource("2_ganle")
+shop_items = Array[ExtResource("3_v8bss")]([ExtResource("4_55fv0"), ExtResource("5_ghx6y"), ExtResource("6_fwbtm"), ExtResource("7_ugi87")])
+
+[node name="ShopButton" type="Button" parent="." unique_id=446962604]
+layout_mode = 0
+offset_left = -32.0
+offset_top = 120.0
+offset_right = 40.0
+offset_bottom = 151.0
+text = "商店"
+
+[node name="ShopPanel" type="PanelContainer" parent="." unique_id=264207191]
+layout_mode = 0
+offset_left = -72.0
+offset_top = -64.0
+offset_right = 978.0
+offset_bottom = 216.0
+
+[node name="MarginContainer" type="MarginContainer" parent="ShopPanel" unique_id=261065460]
+layout_mode = 2
+
+[node name="ShopContent" type="VBoxContainer" parent="ShopPanel/MarginContainer" unique_id=319549323]
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="ShopPanel/MarginContainer/ShopContent" unique_id=1763614263]
+layout_mode = 2
+text = "种子商店"
+
+[node name="ItemGrid" type="GridContainer" parent="ShopPanel/MarginContainer/ShopContent" unique_id=960694534]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+columns = 6
+
+[node name="MessageLabel" type="Label" parent="ShopPanel/MarginContainer/ShopContent" unique_id=666420776]
+layout_mode = 2
+text = "请选择要购买的种苗"
+
+[node name="CloseButton" type="Button" parent="ShopPanel/MarginContainer/ShopContent" unique_id=1342812741]
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 8
+text = "关闭"

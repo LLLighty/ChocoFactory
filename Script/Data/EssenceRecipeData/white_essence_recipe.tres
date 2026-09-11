@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="EssenceRecipeData" format=3 uid="uid://ct3n7oxrp4b8e"]
+
+[ext_resource type="Script" uid="uid://bxy51osss82bh" path="res://Script/essence_ingredient_data.gd" id="1_xx0tl"]
+[ext_resource type="Resource" uid="uid://b2iy20mov6yxe" path="res://Script/Data/EssenceIngredientData/cocoa.tres" id="2_iokeh"]
+[ext_resource type="Script" uid="uid://bkmqf78rnbn1" path="res://Script/essence_recipe_data.gd" id="2_wa7u5"]
+[ext_resource type="Resource" uid="uid://drdgxd432qslq" path="res://Script/Data/EssenceIngredientData/milk.tres" id="3_tpdmb"]
+
+[resource]
+script = ExtResource("2_wa7u5")
+recipe_id = &"white_essence_recipe"
+display_name = "白巧精粹"
+ingredients = Array[ExtResource("1_xx0tl")]([ExtResource("2_iokeh"), ExtResource("3_tpdmb")])
+output_item_id = &"white_essence"
+metadata/_custom_type_script = "uid://bkmqf78rnbn1"

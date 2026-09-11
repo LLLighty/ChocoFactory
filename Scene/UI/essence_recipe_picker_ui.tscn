@@ -1,0 +1,30 @@
+[gd_scene format=3 uid="uid://vu6plau2saek"]
+
+[ext_resource type="Script" uid="uid://btaid0t7861b7" path="res://Scene/UI/essence_recipe_picker_ui.gd" id="1_uios2"]
+
+[node name="EssenceRecipePickerUI" type="PanelContainer" unique_id=1283834751]
+visible = false
+script = ExtResource("1_uios2")
+
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=1547136416]
+layout_mode = 2
+
+[node name="Content" type="VBoxContainer" parent="MarginContainer" unique_id=159429593]
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="MarginContainer/Content" unique_id=1914660982]
+layout_mode = 2
+text = "选择精粹配方"
+
+[node name="RecipeGrid" type="GridContainer" parent="MarginContainer/Content" unique_id=35413604]
+columns = 2
+layout_mode = 2
+columns = 2
+
+[node name="MessageLabel" type="Label" parent="MarginContainer/Content" unique_id=18233183]
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="CloseButton" type="Button" parent="MarginContainer/Content" unique_id=1078173545]
+layout_mode = 2
+text = "关闭"

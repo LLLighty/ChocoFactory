@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="CustomerProfileData" load_steps=2 format=3]
+[ext_resource type="Script" path="res://Script/customer_profile_data.gd" id="1"]
+[resource]
+script = ExtResource("1")
+display_name = "顾客A"
+interval_mode = 0
+fixed_interval = 120.0
+selection_weight = 1.0

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="EssenceRecipeData" format=3 uid="uid://3tnwtcya5fkc"]
+
+[ext_resource type="Script" uid="uid://bkmqf78rnbn1" path="res://Script/essence_recipe_data.gd" id="1"]
+[ext_resource type="Script" uid="uid://bxy51osss82bh" path="res://Script/essence_ingredient_data.gd" id="2"]
+[ext_resource type="Texture2D" uid="uid://bi3g05kjgv5yo" path="res://Arts/Sales/white_chocolate.svg" id="3"]
+
+[sub_resource type="Resource" id="Ingredient"]
+script = ExtResource("2")
+item_id = &"white_essence"
+display_name = "白巧精粹"
+
+[resource]
+script = ExtResource("1")
+recipe_id = &"white_chocolate_recipe"
+display_name = "白巧克力"
+ingredients = Array[ExtResource("2")]([SubResource("Ingredient")])
+output_item_id = &"white_chocolate"
+output_icon = ExtResource("3")
+process_duration = 20.0

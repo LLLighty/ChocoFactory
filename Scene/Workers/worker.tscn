@@ -1,0 +1,48 @@
+[gd_scene format=3 uid="uid://bfif22ru4ilix"]
+
+[ext_resource type="Script" uid="uid://cqnmysp3twnqx" path="res://Script/Workers/worker.gd" id="1"]
+[ext_resource type="Resource" path="res://Script/Data/WorkerData/default_worker.tres" id="2"]
+
+[sub_resource type="CircleShape2D" id="BodyShape"]
+radius = 4.0
+
+[node name="Worker" type="CharacterBody2D" unique_id=1207773627]
+collision_layer = 0
+collision_mask = 0
+script = ExtResource("1")
+config = ExtResource("2")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=589424818]
+shape = SubResource("BodyShape")
+
+[node name="ClickArea" type="Control" parent="." unique_id=897081757]
+layout_mode = 3
+anchors_preset = 0
+offset_left = -12.0
+offset_top = -36.0
+offset_right = 12.0
+offset_bottom = 5.0
+mouse_default_cursor_shape = 2
+
+[node name="StateLabel" type="Label" parent="." unique_id=343744030]
+offset_left = -95.0
+offset_top = -70.0
+offset_right = 95.0
+offset_bottom = -52.0
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+horizontal_alignment = 1
+
+[node name="TaskLabel" type="Label" parent="." unique_id=432802342]
+offset_left = -95.0
+offset_top = -52.0
+offset_right = 95.0
+offset_bottom = -36.0
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+horizontal_alignment = 1
+
+[node name="CarryPoint" type="Marker2D" parent="." unique_id=657449600]
+position = Vector2(10, -18)

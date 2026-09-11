@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ShopItemData" format=3 uid="uid://q7oy4v37uq6q"]
+
+[ext_resource type="Script" uid="uid://cxafj1mk4eco8" path="res://Script/Data/shop_item_data.gd" id="1_86exk"]
+[ext_resource type="Texture2D" uid="uid://52ld7mimmw0" path="res://Arts/Icons/Seed/mint_seed_icon.png" id="1_bdby1"]
+[ext_resource type="Script" uid="uid://bfjlvcy6x1sd1" path="res://Script/Data/shop_unlock_condition.gd" id="2_bdby1"]
+
+[resource]
+script = ExtResource("1_86exk")
+item_id = &"mint_seed"
+display_name = "薄荷苗"
+description = "清清凉凉，配苦瓜味道更好哦"
+icon = ExtResource("1_bdby1")
+price = 120
+harvest_item_id = &"mint"
+growth_duration = 12.0
+harvest_min = 1
+metadata/_custom_type_script = "uid://cxafj1mk4eco8"

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ShopItemData" format=3 uid="uid://cs7alel8iq0my"]
+
+[ext_resource type="Texture2D" uid="uid://bb4hdkjmyxoih" path="res://Arts/Icons/Seed/strawberry_seed_icon.png" id="1_1r13i"]
+[ext_resource type="Script" uid="uid://cxafj1mk4eco8" path="res://Script/Data/shop_item_data.gd" id="1_hgnai"]
+[ext_resource type="Script" uid="uid://bfjlvcy6x1sd1" path="res://Script/Data/shop_unlock_condition.gd" id="2_1r13i"]
+
+[resource]
+script = ExtResource("1_hgnai")
+item_id = &"strawberry_seed"
+display_name = "草莓苗"
+description = "酸酸甜甜，我们都爱~"
+icon = ExtResource("1_1r13i")
+price = 100
+harvest_item_id = &"strawberry"
+growth_duration = 5.0
+harvest_min = 1
+harvest_max = 3
+metadata/_custom_type_script = "uid://cxafj1mk4eco8"
