@@ -58,18 +58,23 @@ color = Color(0.78831214, 1, 0.7977218, 0.5647059)
 position = Vector2(80, 84)
 
 [node name="FarmPlot2" parent="WorldRoot/ZoneRoot/ManufactureZone" unique_id=148669576 instance=ExtResource("2_06yma")]
+plot_index = 2
 position = Vector2(176, 84)
 
 [node name="FarmPlot3" parent="WorldRoot/ZoneRoot/ManufactureZone" unique_id=1372836580 instance=ExtResource("2_06yma")]
+plot_index = 3
 position = Vector2(272, 84)
 
 [node name="FarmPlot4" parent="WorldRoot/ZoneRoot/ManufactureZone" unique_id=944180132 instance=ExtResource("2_06yma")]
+plot_index = 4
 position = Vector2(272, 164)
 
 [node name="FarmPlot5" parent="WorldRoot/ZoneRoot/ManufactureZone" unique_id=347678375 instance=ExtResource("2_06yma")]
+plot_index = 5
 position = Vector2(176, 164)
 
 [node name="FarmPlot6" parent="WorldRoot/ZoneRoot/ManufactureZone" unique_id=746790064 instance=ExtResource("2_06yma")]
+plot_index = 6
 position = Vector2(80, 164)
 
 [node name="SalesZone" type="Node2D" parent="WorldRoot/ZoneRoot" unique_id=797560463]

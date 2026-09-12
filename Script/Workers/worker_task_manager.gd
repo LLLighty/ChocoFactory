@@ -141,6 +141,12 @@ func is_task_valid(task: WorkerTask) -> bool:
 func _eligible(task: WorkerTask, worker: Node) -> bool:
 	if task.claimed_by != &"" or not is_task_valid(task):
 		return false
+	# Only one planting task runs at a time, in plot order even with multiple workers.
+	if task.kind == WorkerTask.Kind.PLANT:
+		for other in tasks:
+			if other != task and other.kind == WorkerTask.Kind.PLANT and is_task_valid(other):
+				if other.claimed_by != &"" or other.target().plot_index < task.target().plot_index:
+					return false
 	if (worker.config.allowed_task_types & (1 << task.kind)) == 0:
 		return false
 	if not worker.config.allowed_target_ids.is_empty() and not worker.config.allowed_target_ids.has(task.target_id):
@@ -242,7 +248,10 @@ func set_production(enabled_plan: bool, recipe_id: StringName) -> void:
 	if automatic_production:
 		automatic_harvest = true
 		for worker in get_workers():
-			worker.config.allowed_task_types |= 28
+			worker.config.allowed_task_types |= 29
+			worker.config.automatic_tasks = true
+			if worker.manual_target_id != &"":
+				worker.cancel_current("开始自动生产")
 	_scan_time = 0.0
 
 func get_workers() -> Array[FactoryWorker]:

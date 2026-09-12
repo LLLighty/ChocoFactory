@@ -103,9 +103,9 @@ func ensure_item(item_id: StringName, amount: int, visited: Array[StringName]) -
 			if not GameState.can_afford(seed.price):
 				manager.production_status = "金币不足，等待购买：" + seed.display_name
 				return
-		for definition in manager.navigation.targets:
-			var target := manager.navigation.resolve_target(definition.target_id)
-			if target is FarmPlot and definition.harvest_enabled and target.is_empty() and not has_task(definition.target_id):
+		for target in ordered_plots():
+			var definition := definition_for(target)
+			if definition.harvest_enabled and target.is_empty() and not has_task(definition.target_id):
 				enqueue(target, WorkerTask.Kind.PLANT, seed)
 				if promised(item_id) >= amount:
 					return
@@ -165,3 +165,13 @@ func execute(task: WorkerTask) -> bool:
 			task.target().collect_output()
 			return true
 	return false
+
+
+func ordered_plots() -> Array[FarmPlot]:
+	var result: Array[FarmPlot] = []
+	for definition in manager.navigation.targets:
+		var target := manager.navigation.resolve_target(definition.target_id)
+		if target is FarmPlot:
+			result.append(target)
+	result.sort_custom(func(a: FarmPlot, b: FarmPlot): return a.plot_index < b.plot_index)
+	return result

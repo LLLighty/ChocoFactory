@@ -58,6 +58,7 @@ func _ready() -> void:
 
 
 func build_shop_slots() -> void:
+	GameState.register_shop_items(shop_items)
 	if slot_scene == null:
 		push_error(
 			"ShopUI没有配置slot_scene"

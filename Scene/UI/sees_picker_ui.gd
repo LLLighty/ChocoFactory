@@ -20,6 +20,7 @@ var target_plot: FarmPlot = null
 
 func _ready() -> void:
 	visible = false
+	GameState.progression_changed.connect(_refresh_inventory)
 
 	if not cancel_button.pressed.is_connected(
 		close_picker
@@ -47,6 +48,7 @@ func close_picker() -> void:
 
 func rebuild_seed_buttons() -> void:
 	for old_child in seed_grid.get_children():
+		seed_grid.remove_child(old_child)
 		old_child.queue_free()
 
 	var owned_items: Array[ShopItemData] = (
@@ -114,4 +116,9 @@ func _on_seed_selected(
 		close_picker()
 	else:
 		message_label.text = "种植失败，种苗可能已经用完"
+		rebuild_seed_buttons()
+
+
+func _refresh_inventory() -> void:
+	if visible:
 		rebuild_seed_buttons()

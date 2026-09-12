@@ -174,6 +174,8 @@ func _change_production(value: bool) -> void:
 	if choice.selected < 0:
 		return
 	manager.set_production(value, StringName(choice.get_item_metadata(choice.selected)))
+	if is_instance_valid(worker):
+		auto_toggle.set_pressed_no_signal(worker.config.automatic_tasks)
 
 func _change_worker_count(custom: bool) -> void:
 	if not is_instance_valid(manager):
