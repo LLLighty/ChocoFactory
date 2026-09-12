@@ -284,6 +284,9 @@ func build_recipe_requirements(
 func can_process_recipe(
 		recipe: EssenceRecipeData
 ) -> bool:
+		if not RecipeResearch.unlocked(recipe):
+				return false
+
 		if current_state != MachineState.IDLE:
 				return false
 
@@ -311,6 +314,9 @@ func can_process_recipe(
 func start_processing(
 		recipe: EssenceRecipeData
 ) -> bool:
+		if not RecipeResearch.unlocked(recipe):
+				return false
+
 		if current_state != MachineState.IDLE:
 				return false
 

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="EssenceRecipeData" format=3]
+[ext_resource type="Script" path="res://Script/essence_recipe_data.gd" id="1"]
+[ext_resource type="Script" path="res://Script/essence_ingredient_data.gd" id="2"]
+[ext_resource type="Texture2D" path="res://Arts/Sales/dark_chocolate.svg" id="3"]
+[sub_resource type="Resource" id="I0"]
+script = ExtResource("2")
+item_id = &"dark_essence"
+display_name = "黑巧精粹"
+amount = 2
+[sub_resource type="Resource" id="I1"]
+script = ExtResource("2")
+item_id = &"white_essence"
+display_name = "白巧精粹"
+amount = 1
+[resource]
+script = ExtResource("1")
+recipe_id = &"raw_chocolate_recipe"
+display_name = "生巧克力"
+ingredients = Array[ExtResource("2")]([SubResource("I0"), SubResource("I1")])
+output_item_id = &"raw_chocolate"
+output_icon = ExtResource("3")
+process_duration = 20.0
+requires_research = true

@@ -44,6 +44,9 @@ var _random := RandomNumberGenerator.new()
 @onready var coins_label: Label = $Header/CoinsLabel
 
 func _ready() -> void:
+	sellable_products.clear()
+	for id in RecipeResearch.IDS:
+		sellable_products.append(load("res://Script/Data/ChocolateProductData/" + id + ".tres"))
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 	_random.randomize()
 	var shelves := get_node_or_null(shelves_path)

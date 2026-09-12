@@ -6,6 +6,7 @@ extends Resource
 
 # 配方自身的唯一ID
 @export var recipe_id: StringName = &""
+@export var requires_research: bool = false
 
 # 配方显示名称
 @export var display_name: String = ""

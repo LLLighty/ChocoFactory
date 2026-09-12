@@ -80,7 +80,7 @@ func ensure_item(item_id: StringName, amount: int, visited: Array[StringName]) -
 	chain.append(item_id)
 	for machine in machines():
 		for recipe in machine.available_recipes:
-			if recipe == null or recipe.output_item_id != item_id:
+			if recipe == null or recipe.output_item_id != item_id or not RecipeResearch.unlocked(recipe):
 				continue
 			if machine.current_state != EssenceExtractor.MachineState.IDLE or has_task(definition_for(machine).target_id):
 				return
@@ -123,6 +123,9 @@ func scan() -> void:
 		return
 	for recipe in maker.available_recipes:
 		if recipe != null and recipe.recipe_id == manager.production_recipe_id:
+			if not RecipeResearch.unlocked(recipe):
+				manager.production_status = "请先在配方研发中解锁：" + recipe.display_name
+				return
 			# Continuous production: request one further batch beyond current finished stock.
 			ensure_item(recipe.output_item_id, GameState.get_item_count(recipe.output_item_id) + recipe.output_amount, [])
 			return

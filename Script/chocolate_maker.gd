@@ -1,5 +1,9 @@
 extends EssenceExtractor
 
+func _ready() -> void:
+	available_recipes = RecipeResearch.recipes()
+	super._ready()
+
 ## 复用原有加工、按住加速、消耗原料与收取逻辑，只替换显示和配方入口。
 func update_visual() -> void:
 	super.update_visual()

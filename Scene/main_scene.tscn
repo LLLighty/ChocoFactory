@@ -16,6 +16,8 @@
 [ext_resource type="PackedScene" path="res://Scene/UI/pause_menu.tscn" id="50_pause"]
 [ext_resource type="Texture2D" uid="uid://bgihg3xj5icqr" path="res://Arts/UI/gear.svg" id="51_gear"]
 
+[ext_resource type="PackedScene" path="res://Scene/UI/research_ui.tscn" id="60_research"]
+
 [node name="MainScene" type="Node2D" unique_id=771740777]
 script = ExtResource("1_j4qrl")
 
@@ -261,3 +263,5 @@ layer = 100
 [connection signal="pressed" from="UILayer/InteractiveFrame/WindowSettings/ExplorationToggle" to="." method="_toggle_exploration"]
 [connection signal="gui_input" from="UILayer/InteractiveFrame/WindowSettings/DragButton" to="." method="_on_drag_button_gui_input"]
 [connection signal="pressed" from="UILayer/InteractiveFrame/WindowSettings/SettingsButton" to="PauseLayer/PauseMenu" method="open_menu"]
+
+[node name="ResearchUI" parent="." instance=ExtResource("60_research")]

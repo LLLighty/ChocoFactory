@@ -52,6 +52,8 @@ func run() -> void:
 		check(manager.automatic_production and manager.production_recipe_id == &"dark_chocolate_recipe", "production target restored")
 		check(manager.get_workers()[1].config.move_speed == 1200, "individual worker settings restored")
 	else:
+		for recipe in RecipeResearch.recipes():
+			GameState.set_unlock_flag(StringName("recipe/" + String(recipe.recipe_id)), true)
 		manager.set_custom_workers(true, 3)
 		check(manager.get_workers().size() == 3, "custom employee count creates three employees")
 		var ids := {}

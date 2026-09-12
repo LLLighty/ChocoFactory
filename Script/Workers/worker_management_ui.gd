@@ -154,7 +154,7 @@ func _refresh_automation_controls() -> void:
 	var maker := manager.navigation.resolve_target(&"chocolate_maker") as EssenceExtractor
 	if maker != null:
 		for recipe in maker.available_recipes:
-			if recipe == null:
+			if recipe == null or not RecipeResearch.unlocked(recipe):
 				continue
 			choice.add_item(recipe.display_name)
 			choice.set_item_metadata(choice.item_count - 1, recipe.recipe_id)
