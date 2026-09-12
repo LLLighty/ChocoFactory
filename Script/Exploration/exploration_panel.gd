@@ -3,6 +3,10 @@ extends Control
 
 @export var areas: Array[ExplorationAreaData] = []
 @export var starting_area_id: StringName = &"courtyard"
+@export var home_area_id: StringName = &"home"
+var return_visit: Dictionary = {}
+var home_visit: Dictionary = {}
+
 @export var walk_speed: float = 360.0
 @export var interaction_distance: float = 90.0
 
@@ -34,8 +38,9 @@ func _ready() -> void:
 	resized.connect(_layout)
 
 func _build_ui() -> void:
+	$HomeButton.pressed.connect(toggle_home)
 	heading = Label.new()
-	heading.position = Vector2(24, 8)
+	heading.position = Vector2(154, 8)
 	heading.add_theme_font_size_override("font_size", 21)
 	heading.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(heading)
@@ -111,6 +116,9 @@ func enter_area(area_id: StringName) -> bool:
 	player_x = player.position.x
 	register_map_objects()
 	heading.text = "地图探索  /  " + current_area.display_name
+	hint.text = "A / D 移动 · F 互动 · 点击地面行走，点击物体走近互动"
+	$HomeButton.text = "返回探索" if current_area.area_id == home_area_id else "回家"
+	$HomeButton.tooltip_text = "回到离开前的探索位置与状态" if current_area.area_id == home_area_id else "暂存探索位置与状态，回到居住地"
 	_layout()
 	return true
 
@@ -296,3 +304,86 @@ func close_dialog() -> void:
 func _on_inventory_changed(_item_id: StringName, _amount: int) -> void:
 	if dialog.visible:
 		_refresh_dialog()
+
+
+func _object_by_id(object_id: String) -> ExplorationObjectData:
+	for data: ExplorationObjectData in object_buttons:
+		if String(data.object_id) == object_id:
+			return data
+	return null
+
+func _capture_visit() -> Dictionary:
+	var objects := {}
+	for data: ExplorationObjectData in object_buttons:
+		var item: ExplorationInteractable = object_buttons[data]
+		objects[String(data.object_id)] = {"transform": item.transform, "visible": item.visible}
+	return {"area_id": String(current_area.area_id), "player_x": player_x, "player_y": player.position.y,
+		"destination": destination,
+		"pending_object": String(pending_object.object_id) if pending_object != null else "",
+		"active_object": String(active_object.object_id) if active_object != null and dialog.visible else "",
+		"objects": objects}
+
+func _restore_visit(state: Dictionary) -> bool:
+	if not enter_area(StringName(state.get("area_id", starting_area_id))):
+		return false
+	for object_id in state.get("objects", {}):
+		var data := _object_by_id(str(object_id))
+		if data != null:
+			var item: ExplorationInteractable = object_buttons[data]
+			var saved: Dictionary = state.objects[object_id]
+			item.transform = saved.get("transform", item.transform)
+			item.visible = bool(saved.get("visible", true))
+	player_x = float(state.get("player_x", player_x))
+	player.position.y = float(state.get("player_y", player.position.y))
+	destination = float(state.get("destination", -1.0))
+	if destination >= 0:
+		destination = clampf(destination, 24, current_area.map_width - 24)
+	pending_object = _object_by_id(str(state.get("pending_object", "")))
+	if str(state.get("pending_object", "")) != "" and pending_object == null:
+		destination = -1.0
+	active_object = _object_by_id(str(state.get("active_object", "")))
+	if active_object != null:
+		dialog.show()
+		_refresh_dialog()
+	_layout()
+	return true
+
+func toggle_home() -> void:
+	if current_area.area_id == home_area_id:
+		leave_home()
+	else:
+		go_home()
+
+func go_home() -> bool:
+	if current_area == null or current_area.area_id == home_area_id:
+		return false
+	var previous := _capture_visit()
+	var entered := _restore_visit(home_visit) if not home_visit.is_empty() else enter_area(home_area_id)
+	if entered:
+		return_visit = previous
+	return entered
+
+func leave_home() -> bool:
+	if current_area == null or current_area.area_id != home_area_id:
+		return false
+	var previous := _capture_visit()
+	var target := return_visit if not return_visit.is_empty() else {"area_id": String(starting_area_id)}
+	if not _restore_visit(target):
+		hint.text = "原探索区域暂不可用，无法返回。"
+		return false
+	home_visit = previous
+	return_visit = {}
+	return true
+
+func get_save_data() -> Dictionary:
+	var state := _capture_visit()
+	state["return_visit"] = return_visit.duplicate(true)
+	state["home_visit"] = home_visit.duplicate(true)
+	return state
+
+func restore_save_data(state: Dictionary) -> bool:
+	if not _restore_visit(state):
+		return false
+	return_visit = state.get("return_visit", {}).duplicate(true)
+	home_visit = state.get("home_visit", {}).duplicate(true)
+	return true

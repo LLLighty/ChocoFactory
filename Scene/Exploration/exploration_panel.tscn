@@ -3,8 +3,20 @@
 [ext_resource type="Script" path="res://Script/Exploration/exploration_area_data.gd" id="2"]
 [ext_resource type="Resource" path="res://Script/Data/Exploration/courtyard.tres" id="3"]
 [ext_resource type="Resource" path="res://Script/Data/Exploration/garden.tres" id="4"]
+[ext_resource type="Resource" path="res://Script/Data/Exploration/home.tres" id="5"]
+[ext_resource type="Texture2D" path="res://Arts/UI/home.svg" id="6"]
 [node name="ExplorationPanel" type="Control"]
 offset_right = 1920.0
 offset_bottom = 240.0
 script = ExtResource("1")
-areas = Array[ExtResource("2")]([ExtResource("3"), ExtResource("4")])
+areas = Array[ExtResource("2")]([ExtResource("3"), ExtResource("4"), ExtResource("5")])
+
+[node name="HomeButton" type="Button" parent="."]
+offset_left = 16.0
+offset_top = 5.0
+offset_right = 140.0
+offset_bottom = 35.0
+focus_mode = 0
+icon = ExtResource("6")
+text = "回家"
+tooltip_text = "暂存探索位置与状态，回到居住地"

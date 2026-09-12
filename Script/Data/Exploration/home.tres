@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ExplorationAreaData" format=3]
+[ext_resource type="Script" path="res://Script/Exploration/exploration_area_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://Scene/Exploration/Maps/home.tscn" id="2"]
+[resource]
+script = ExtResource("1")
+area_id = &"home"
+display_name = "我的居住地"
+background_color = Color(0.25, 0.18, 0.16, 1)
+map_width = 1600.0
+map_scene = ExtResource("2")

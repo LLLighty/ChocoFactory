@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="ExplorationObjectData" format=3]
+[ext_resource type="Script" path="res://Script/Exploration/exploration_object_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://Arts/UI/home.svg" id="2"]
+[resource]
+script = ExtResource("1")
+object_id = &"home_note"
+display_name = "居住地留言板"
+display_text = "欢迎回家！这里暂时作为居住地占位。之后可替换背景并添加家具、休息和其他互动内容。点击左上角“返回探索”，可回到离开前的位置与状态。"
+icon = ExtResource("2")

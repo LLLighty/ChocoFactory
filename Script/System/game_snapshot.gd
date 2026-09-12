@@ -62,7 +62,7 @@ static func capture(scene: Node) -> Dictionary:
 			nodes[String(scene.get_path_to(node))] = row
 	var exploration: ExplorationPanel = scene.get_node("ExplorationLayer/ExplorationPanel")
 	return {"global": fields(GameState, GLOBAL_FIELDS), "nodes": nodes,
-		"exploration": {"area_id": String(exploration.current_area.area_id), "player_x": exploration.player_x},
+		"exploration": exploration.get_save_data(),
 		"settings": {"always_on_top": scene.get_window().always_on_top, "collapsed": scene.exploration_collapsed}}
 
 static func validate(data: Dictionary, scene: Node) -> String:
@@ -173,9 +173,7 @@ static func restore(data: Dictionary, scene: Node) -> String:
 		worker._progress_position = worker.global_position
 		worker._refresh_visuals()
 	var exploration: ExplorationPanel = scene.get_node("ExplorationLayer/ExplorationPanel")
-	exploration.enter_area(StringName(data.exploration.area_id))
-	exploration.player_x = float(data.exploration.player_x)
-	exploration._layout()
+	exploration.restore_save_data(data.exploration)
 	scene.get_window().always_on_top = bool(data.settings.get("always_on_top", true))
 	GameState.coins_changed.emit(GameState.coins)
 	GameState.progression_changed.emit()
