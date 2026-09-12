@@ -36,6 +36,7 @@ func _ready() -> void:
 		get_window().mouse_passthrough_polygon = PackedVector2Array()
 		get_tree().auto_accept_quit = true
 		show_main_menu()
+		call_deferred("_startup_resume")
 	else:
 		game = get_parent().get_parent()
 		hide()
@@ -147,7 +148,7 @@ func select_save(slot: int) -> void:
 		perform_save(slot)
 
 func perform_save(slot: int) -> void:
-	if not SaveManager.save_slot(slot, game):
+	if not SaveManager.save_slot(slot, game, save_action == "quit"):
 		show_slots(save_action)
 		message.text = "保存失败：" + SaveManager.last_error
 		return
@@ -164,14 +165,15 @@ func ask(text: String, yes: Callable, no: Callable) -> void:
 	button(content, "取消", no)
 
 func return_to_main() -> void:
+	SaveManager.startup_attempted = true
 	get_tree().paused = false
 	get_tree().change_scene_to_file("res://Scene/UI/main_menu.tscn")
 
 func show_main_menu() -> void:
 	clear_content("ChocoFactory · 巧克力工厂", 900)
 	message.text = SaveManager.last_error if SaveManager.last_error != "" else "选择存档继续，或开启新的工厂"
-	var latest := SaveManager.latest_slot()
-	var continue_button := button(content, "继续游戏（最近存档）", load_game.bind(latest))
+	var latest := SaveManager.resume_slot()
+	var continue_button := button(content, "继续游戏（上次退出 / 最近存档）", load_game.bind(latest))
 	continue_button.disabled = latest < 0
 	var columns := HBoxContainer.new()
 	columns.add_theme_constant_override("separation", 16)
@@ -207,3 +209,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		else:
 			open_menu()
 		get_viewport().set_input_as_handled()
+
+func _startup_resume() -> void:
+	if not SaveManager.try_startup_resume() and SaveManager.last_error != "":
+		message.text = SaveManager.last_error

@@ -1,9 +1,9 @@
 [gd_resource type="Resource" script_class="ChocolateProductData" format=3]
 [ext_resource type="Script" path="res://Script/chocolate_product_data.gd" id="1"]
-[ext_resource type="Texture2D" path="res://Arts/Sales/dark_chocolate.svg" id="2"]
+[ext_resource type="Texture2D" path="res://Arts/Chocolate/raw_chocolate.svg" id="2"]
 [resource]
 script = ExtResource("1")
 item_id = &"raw_chocolate"
 display_name = "生巧克力"
 icon = ExtResource("2")
-sell_price = 100
+sell_price = 220

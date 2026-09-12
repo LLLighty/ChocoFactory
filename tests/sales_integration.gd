@@ -83,6 +83,8 @@ func run() -> void:
 	await frames()
 	await click_at(extractor.machine_panel.get_global_rect().get_center())
 	check(game_state.get_item_count(&"dark_essence") > 0, "click collects essence")
+	game_state.add_item(&"dark_essence", 6 - game_state.get_item_count(&"dark_essence"))
+	check(RecipeResearch.mix({&"dark_essence": 3}).begins_with("研发成功"), "research unlocks chocolate before production")
 	var maker = scene.get_node("WorldRoot/ZoneRoot/ChocolateMaker")
 	await click_at(maker.machine_panel.get_global_rect().get_center())
 	var chocolate_picker = scene.get_node("UILayer/ChocolateRecipePickerUI")
@@ -102,15 +104,15 @@ func run() -> void:
 	check(counter.sale_queue.size() == 1, "stock completes while manager closed")
 	var coins_before: int = game_state.coins
 	counter._process(counter.remaining_sale_time + 0.1)
-	check(game_state.coins == coins_before + 100 and counter.sale_queue.is_empty(), "sale pays exact price once")
+	check(game_state.coins == coins_before + counter.get_product(&"dark_chocolate").sell_price and counter.sale_queue.is_empty(), "sale pays exact price once")
 	counter._complete_sale()
-	check(game_state.coins == coins_before + 100, "empty counter cannot pay twice")
+	check(game_state.coins == coins_before + counter.get_product(&"dark_chocolate").sell_price, "empty counter cannot pay twice")
 	# Capacity, forged products, FIFO when refilling left slot.
 	clear_counter()
 	counter.set_process(false)
 	counter.default_stock_duration = 0.0
 	var dark := counter.sellable_products[0]
-	var white := counter.sellable_products[1]
+	var white := counter.get_product(&"white_chocolate")
 	game_state.add_item(dark.item_id, 10)
 	game_state.add_item(white.item_id, 2)
 	check(counter.try_stock_product(dark), "instant stock")

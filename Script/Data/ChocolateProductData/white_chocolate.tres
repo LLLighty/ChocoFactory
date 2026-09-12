@@ -1,9 +1,11 @@
-[gd_resource type="Resource" script_class="ChocolateProductData" load_steps=3 format=3]
-[ext_resource type="Script" path="res://Script/chocolate_product_data.gd" id="1"]
-[ext_resource type="Texture2D" path="res://Arts/Sales/white_chocolate.svg" id="2"]
+[gd_resource type="Resource" script_class="ChocolateProductData" format=3 uid="uid://cwmkc60k1gdmh"]
+
+[ext_resource type="Script" uid="uid://clwtduxg6k8ih" path="res://Script/chocolate_product_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://Arts/Chocolate/white_chocolate.svg" id="2"]
+
 [resource]
 script = ExtResource("1")
 item_id = &"white_chocolate"
 display_name = "香甜白巧克力"
 icon = ExtResource("2")
-sell_price = 120
+sell_price = 140

@@ -1,23 +1,26 @@
-[gd_resource type="Resource" script_class="EssenceRecipeData" format=3]
-[ext_resource type="Script" path="res://Script/essence_recipe_data.gd" id="1"]
-[ext_resource type="Script" path="res://Script/essence_ingredient_data.gd" id="2"]
-[ext_resource type="Texture2D" path="res://Arts/Sales/strawberry_chocolate.svg" id="3"]
+[gd_resource type="Resource" script_class="EssenceRecipeData" format=3 uid="uid://cak15mtpibxkv"]
+
+[ext_resource type="Script" uid="uid://bkmqf78rnbn1" path="res://Script/essence_recipe_data.gd" id="1"]
+[ext_resource type="Script" uid="uid://bxy51osss82bh" path="res://Script/essence_ingredient_data.gd" id="2"]
+[ext_resource type="Texture2D" path="res://Arts/Chocolate/strawberry_chocolate.svg" id="3"]
+
 [sub_resource type="Resource" id="I0"]
 script = ExtResource("2")
 item_id = &"dark_essence"
 display_name = "黑巧精粹"
 amount = 2
+
 [sub_resource type="Resource" id="I2"]
 script = ExtResource("2")
 item_id = &"strawberry_essence"
 display_name = "草莓精粹"
-amount = 1
+
 [resource]
 script = ExtResource("1")
 recipe_id = &"strawberry_chocolate_recipe"
+requires_research = true
 display_name = "草莓黑巧克力"
 ingredients = Array[ExtResource("2")]([SubResource("I0"), SubResource("I2")])
 output_item_id = &"strawberry_chocolate"
 output_icon = ExtResource("3")
 process_duration = 20.0
-requires_research = true
