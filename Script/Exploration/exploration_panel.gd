@@ -4,6 +4,9 @@ extends Control
 @export var areas: Array[ExplorationAreaData] = []
 @export var starting_area_id: StringName = &"courtyard"
 @export var home_area_id: StringName = &"home"
+var page_index: int = 0
+var left_arrow: Button
+var right_arrow: Button
 var return_visit: Dictionary = {}
 var home_visit: Dictionary = {}
 
@@ -62,6 +65,18 @@ func _build_ui() -> void:
 	floor_control = Node2D.new()
 	floor_control.name = "MapWorld"
 	map_view.add_child(floor_control)
+	left_arrow = Button.new()
+	left_arrow.text = "◀"
+	left_arrow.tooltip_text = "到达左边缘后点击，进入上一段"
+	left_arrow.focus_mode = Control.FOCUS_NONE
+	left_arrow.pressed.connect(change_page.bind(-1))
+	add_child(left_arrow)
+	right_arrow = Button.new()
+	right_arrow.text = "▶"
+	right_arrow.tooltip_text = "到达右边缘后点击，进入下一段"
+	right_arrow.focus_mode = Control.FOCUS_NONE
+	right_arrow.pressed.connect(change_page.bind(1))
+	add_child(right_arrow)
 	dialog = PanelContainer.new()
 	dialog.visible = false
 	add_child(dialog)
@@ -112,11 +127,13 @@ func enter_area(area_id: StringName) -> bool:
 	floor_control.add_child(active_map)
 	player = active_map.get_node("Explorer")
 	camera = player.get_node("Camera2D")
+	camera.top_level = true
 	player.position = active_map.get_node("Spawn").position
 	player_x = player.position.x
+	page_index = maxi(0, floori(player_x / maxf(1, size.x)))
 	register_map_objects()
 	heading.text = "地图探索  /  " + current_area.display_name
-	hint.text = "A / D 移动 · F 互动 · 点击地面行走，点击物体走近互动"
+	hint.text = "A / D 移动 · F 互动 · 到边缘点击 ◀ / ▶ 换段"
 	$HomeButton.text = "返回探索" if current_area.area_id == home_area_id else "回家"
 	$HomeButton.tooltip_text = "回到离开前的探索位置与状态" if current_area.area_id == home_area_id else "暂存探索位置与状态，回到居住地"
 	_layout()
@@ -142,10 +159,23 @@ func _layout() -> void:
 	map_container.position = Vector2(0, 64)
 	map_view.size = Vector2i(maxi(1, roundi(size.x)), maxi(1, roundi(size.y - 64)))
 	map_container.size = Vector2(map_view.size)
-	player_x = clampf(player_x, 24, maxf(24, current_area.map_width - 24))
+	page_index = clampi(page_index, 0, maxi(0, ceili(current_area.map_width / page_width()) - 1))
+	var bounds := page_bounds()
+	map_view.size.x = maxi(1, roundi(bounds.y - bounds.x))
+	map_container.size = Vector2(map_view.size)
+	map_container.position.x = (size.x - map_container.size.x) / 2
+	player_x = clampf(player_x, bounds.x + 24, bounds.y - 24)
 	player.position.x = player_x
-	# 无平滑、无地图边缘限位，确保到达边缘和切换区域时仍严格居中。
+	camera.global_position = active_map.to_global(Vector2((bounds.x + bounds.y) / 2, 0))
 	camera.force_update_scroll()
+	left_arrow.position = Vector2(map_container.position.x + 4, 118)
+	right_arrow.position = Vector2(map_container.position.x + map_container.size.x - 48, 118)
+	left_arrow.size = Vector2(44, 48)
+	right_arrow.size = Vector2(44, 48)
+	left_arrow.visible = page_index > 0
+	right_arrow.visible = bounds.y < current_area.map_width
+	left_arrow.disabled = player_x > bounds.x + 27 or dialog.visible
+	right_arrow.disabled = player_x < bounds.y - 27 or dialog.visible
 	dialog.position = Vector2(maxf(8, (size.x - 480) / 2), 62)
 	dialog.size = Vector2(480, 150)
 	queue_redraw()
@@ -177,7 +207,8 @@ func _process(delta: float) -> void:
 		pending_object = null
 		player_x += axis * walk_speed * delta
 	elif destination >= 0:
-		player_x = move_toward(player_x, destination, walk_speed * delta)
+		var bounds := page_bounds()
+		player_x = clampf(move_toward(player_x, destination, walk_speed * delta), bounds.x + 24, bounds.y - 24)
 		if absf(player_x - destination) < 1:
 			destination = -1.0
 			var reached := pending_object
@@ -186,7 +217,7 @@ func _process(delta: float) -> void:
 				interact(reached)
 	_layout()
 	var nearby := nearest_object()
-	hint.text = "A / D 移动 · F 互动 · 点击地面行走，点击物体走近互动"
+	hint.text = "A / D 移动 · F 互动 · 到边缘点击 ◀ / ▶ 换段"
 	if nearby != null:
 		hint.text += "    |    [F] " + nearby.display_name
 
@@ -194,7 +225,7 @@ func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed and not dialog.visible:
 		grab_focus()
 		pending_object = null
-		if event.position.y < map_container.position.y:
+		if not Rect2(map_container.position, map_container.size).has_point(event.position):
 			return
 		var world_point := screen_to_world(event.position)
 		for data: ExplorationObjectData in object_buttons:
@@ -222,6 +253,7 @@ func nearest_object() -> ExplorationObjectData:
 	var result: ExplorationObjectData
 	var distance := interaction_distance
 	for data: ExplorationObjectData in object_buttons:
+		if object_world_x(data) < page_bounds().x or object_world_x(data) > page_bounds().y: continue
 		var candidate := absf(player_x - object_world_x(data))
 		if candidate <= distance:
 			distance = candidate
@@ -318,7 +350,7 @@ func _capture_visit() -> Dictionary:
 		var item: ExplorationInteractable = object_buttons[data]
 		objects[String(data.object_id)] = {"transform": item.transform, "visible": item.visible}
 	return {"area_id": String(current_area.area_id), "player_x": player_x, "player_y": player.position.y,
-		"destination": destination,
+		"destination": destination, "page_index": page_index,
 		"pending_object": String(pending_object.object_id) if pending_object != null else "",
 		"active_object": String(active_object.object_id) if active_object != null and dialog.visible else "",
 		"objects": objects}
@@ -334,6 +366,7 @@ func _restore_visit(state: Dictionary) -> bool:
 			item.transform = saved.get("transform", item.transform)
 			item.visible = bool(saved.get("visible", true))
 	player_x = float(state.get("player_x", player_x))
+	page_index = int(state.get("page_index", floori(player_x / page_width())))
 	player.position.y = float(state.get("player_y", player.position.y))
 	destination = float(state.get("destination", -1.0))
 	if destination >= 0:
@@ -386,4 +419,25 @@ func restore_save_data(state: Dictionary) -> bool:
 		return false
 	return_visit = state.get("return_visit", {}).duplicate(true)
 	home_visit = state.get("home_visit", {}).duplicate(true)
+	return true
+
+func page_width() -> float:
+	return maxf(320, size.x)
+
+func page_bounds() -> Vector2:
+	var start := page_index * page_width()
+	return Vector2(start, minf(current_area.map_width, start + page_width()))
+
+func change_page(direction: int) -> bool:
+	if current_area == null or dialog.visible or direction not in [-1, 1]: return false
+	var bounds := page_bounds()
+	if direction < 0 and (page_index <= 0 or player_x > bounds.x + 27): return false
+	if direction > 0 and (bounds.y >= current_area.map_width or player_x < bounds.y - 27): return false
+	page_index += direction
+	bounds = page_bounds()
+	player_x = bounds.x + 24 if direction > 0 else bounds.y - 24
+	destination = -1
+	pending_object = null
+	_layout()
+	grab_focus()
 	return true

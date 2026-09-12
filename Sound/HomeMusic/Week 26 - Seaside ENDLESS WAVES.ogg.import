@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://ctcxgifuyxs4a"
+path="res://.godot/imported/Week 26 - Seaside ENDLESS WAVES.ogg-56f90fe7525f7ede86a6ddcd0d0a0423.oggvorbisstr"
+
+[deps]
+
+source_file="res://Sound/HomeMusic/Week 26 - Seaside ENDLESS WAVES.ogg"
+dest_files=["res://.godot/imported/Week 26 - Seaside ENDLESS WAVES.ogg-56f90fe7525f7ede86a6ddcd0d0a0423.oggvorbisstr"]
+
+[params]
+
+loop=true
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

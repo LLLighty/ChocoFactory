@@ -139,7 +139,8 @@ func _setup_automation_controls() -> void:
 	$AutomationPanel.hide()
 	$AutomationPanel/Margin/Content/Enabled.toggled.connect(_change_production)
 	$AutomationPanel/Margin/Content/Recipe.item_selected.connect(func(_index: int):
-		_change_production($AutomationPanel/Margin/Content/Enabled.button_pressed))
+		$AutomationPanel/Margin/Content/Enabled.set_pressed_no_signal(true)
+		_change_production(true))
 	$AutomationPanel/Margin/Content/AutoBuy.toggled.connect(func(value: bool):
 		if is_instance_valid(manager): manager.auto_buy_seeds = value)
 	$AutomationPanel/Margin/Content/CustomCount.toggled.connect(_change_worker_count)

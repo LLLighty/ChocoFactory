@@ -168,3 +168,23 @@ func _draw() -> void:
 			var id := Vector2i(x, y)
 			if not grid.is_point_solid(id):
 				draw_circle(to_local(grid.get_point_position(id)), 1.2, debug_color)
+
+# A resizing machine panel can cover a worker's previous work point.
+# Recover only to a nearby free cell, never jump across the factory.
+func recovery_position(point: Vector2, max_distance: float = 96.0) -> Vector2:
+	if is_walkable(point): return point
+	if not ready_for_paths: return Vector2.INF
+	var center := _cell(point)
+	var radius := ceili(max_distance / maxi(2, cell_size))
+	var best := max_distance
+	var result := Vector2.INF
+	for y in range(center.y - radius, center.y + radius + 1):
+		for x in range(center.x - radius, center.x + radius + 1):
+			var id := Vector2i(x, y)
+			if not grid.region.has_point(id) or grid.is_point_solid(id): continue
+			var candidate := grid.get_point_position(id)
+			var distance := point.distance_to(candidate)
+			if distance < best:
+				best = distance
+				result = candidate
+	return result

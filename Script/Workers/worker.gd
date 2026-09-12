@@ -113,6 +113,7 @@ func _begin_movement() -> bool:
 		_fail("员工半径大于导航 Clearance，请增大通道安全距离")
 		return false
 	_target_position = navigation.get_work_position(target_id())
+	_recover_if_obstructed()
 	_path = navigation.find_path(global_position, _target_position)
 	_path_index = 0
 	_path_revision = navigation.revision
@@ -136,6 +137,7 @@ func _move(delta: float) -> void:
 		return
 	if _path_revision != navigation.revision or (_repath_time <= 0.0 and destination.distance_to(_target_position) > 1.0):
 		# 重规划不重置卡住和总路程超时计时。
+		_recover_if_obstructed()
 		_path = navigation.find_path(global_position, destination)
 		_path_index = 0
 		_target_position = destination
@@ -276,3 +278,11 @@ func get_state_snapshot() -> Dictionary:
 func _exit_tree() -> void:
 	if current_task != null and is_instance_valid(manager):
 		manager.release(current_task, worker_id, "员工离开场景")
+
+func _recover_if_obstructed() -> void:
+	if navigation.is_walkable(global_position): return
+	var recovered := navigation.recovery_position(global_position)
+	if recovered.is_finite():
+		global_position = recovered
+		_progress_position = recovered
+		_stuck_time = 0.0
