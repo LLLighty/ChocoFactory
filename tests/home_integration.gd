@@ -26,7 +26,7 @@ func click_home() -> void:
 		event.button_index = MOUSE_BUTTON_LEFT
 		event.pressed = pressed
 		get_tree().root.push_input(event)
-		await frames()
+	await frames()
 
 func _ready() -> void:
 	call_deferred("run")
