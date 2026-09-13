@@ -2,11 +2,13 @@
 
 [ext_resource type="PackedScene" path="res://Scene/Exploration/exploration_map.tscn" id="1"]
 [ext_resource type="PackedScene" path="res://Scene/Exploration/Objects/home_note.tscn" id="2"]
-
-[ext_resource type="Texture2D" path="res://Arts/Background/Home/BasicForTest.png" id="3_bg"]
-[ext_resource type="AudioStream" path="res://Sound/HomeMusic/Week 26 - Seaside ENDLESS WAVES.ogg" id="4_music"]
+[ext_resource type="Texture2D" uid="uid://c3rji6o61s6ml" path="res://Arts/Background/Home/BasicForTest.png" id="3_bg"]
+[ext_resource type="AudioStream" uid="uid://ctcxgifuyxs4a" path="res://Sound/HomeMusic/Week 26 - Seaside ENDLESS WAVES.ogg" id="4_music"]
 
 [node name="Home" unique_id=427405290 instance=ExtResource("1")]
+
+[node name="Ground" parent="." index="0"]
+visible = false
 
 [node name="Spawn" parent="." index="1"]
 position = Vector2(800, 34)
@@ -25,15 +27,11 @@ polygon = PackedVector2Array(-1200, -88, 2800, -88, 2800, 90, -1200, 90)
 
 [node name="BackgroundImage" type="Sprite2D" parent="." index="5" unique_id=1605349157]
 z_index = -1
-position = Vector2(800, 0)
-
+position = Vector2(800, -40)
+scale = Vector2(1.3355593, 1.3355593)
 texture = ExtResource("3_bg")
-scale = Vector2(1.3355593, 0.7927928)
 
-[node name="HomeMusic" type="AudioStreamPlayer" parent="."]
+[node name="HomeMusic" type="AudioStreamPlayer" parent="." index="6" unique_id=1823032567]
 stream = ExtResource("4_music")
 volume_db = -12.0
 autoplay = true
-
-[node name="Ground" parent="." index="0"]
-visible = false

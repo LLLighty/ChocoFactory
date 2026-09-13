@@ -162,11 +162,23 @@ func _layout() -> void:
 	page_index = clampi(page_index, 0, maxi(0, ceili(current_area.map_width / page_width()) - 1))
 	var bounds := page_bounds()
 	map_view.size.x = maxi(1, roundi(bounds.y - bounds.x))
+	camera.zoom = Vector2.ONE
+	var camera_y := 0.0
+	var background := active_map.get_node_or_null("BackgroundImage") as Sprite2D
+	if current_area.area_id == home_area_id and background != null and background.texture != null:
+		# Fit the room without stretching the image or changing saved world positions.
+		var texture_size := background.texture.get_size()
+		background.scale = Vector2.ONE * (current_area.map_width / texture_size.x)
+		var image_height := texture_size.y * background.scale.y
+		var fit := minf(size.x / (bounds.y - bounds.x), map_view.size.y / image_height)
+		map_view.size.x = maxi(1, roundi((bounds.y - bounds.x) * fit))
+		camera.zoom = Vector2.ONE * (float(map_view.size.x) / (bounds.y - bounds.x))
+		camera_y = background.position.y
 	map_container.size = Vector2(map_view.size)
 	map_container.position.x = (size.x - map_container.size.x) / 2
 	player_x = clampf(player_x, bounds.x + 24, bounds.y - 24)
 	player.position.x = player_x
-	camera.global_position = active_map.to_global(Vector2((bounds.x + bounds.y) / 2, 0))
+	camera.global_position = active_map.to_global(Vector2((bounds.x + bounds.y) / 2, camera_y))
 	camera.force_update_scroll()
 	left_arrow.position = Vector2(map_container.position.x + 4, 118)
 	right_arrow.position = Vector2(map_container.position.x + map_container.size.x - 48, 118)
