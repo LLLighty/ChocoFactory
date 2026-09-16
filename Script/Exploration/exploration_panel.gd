@@ -39,29 +39,11 @@ func _ready() -> void:
 
 func _build_ui() -> void:
 	$HomeButton.pressed.connect(toggle_home)
-	heading = Label.new()
-	heading.position = Vector2(154, 8)
-	heading.add_theme_font_size_override("font_size", 21)
-	heading.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(heading)
-	hint = Label.new()
-	hint.position = Vector2(24, 39)
-	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(hint)
-	map_container = SubViewportContainer.new()
-	map_container.name = "MapView"
-	map_container.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(map_container)
-	map_view = SubViewport.new()
-	map_view.name = "MapViewport"
-	map_view.disable_3d = true
-	map_view.transparent_bg = true
-	map_view.gui_disable_input = true
-	map_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	map_container.add_child(map_view)
-	floor_control = Node2D.new()
-	floor_control.name = "MapWorld"
-	map_view.add_child(floor_control)
+	heading = $Heading
+	hint = $Hint
+	map_container = $MapView
+	map_view = $MapView/MapViewport
+	floor_control = $MapView/MapViewport/MapWorld
 	dialog = PanelContainer.new()
 	dialog.visible = false
 	add_child(dialog)
@@ -96,9 +78,9 @@ func enter_area(area_id: StringName) -> bool:
 	var next_map := next_area.map_scene.instantiate() as Node2D
 	if next_map == null:
 		return false
-	if not next_map.has_node("Explorer/Camera2D") or not next_map.has_node("Spawn") or not next_map.has_node("Objects"):
+	if not next_map.has_node("Camera2D") or not next_map.has_node("Explorer") or not next_map.has_node("Spawn") or not next_map.has_node("Objects"):
 		next_map.free()
-		push_warning("探索地图需要 Explorer/Camera2D、Spawn 和 Objects 节点")
+		push_warning("探索地图需要 Camera2D、Explorer、Spawn 和 Objects 节点")
 		return false
 	close_dialog()
 	destination = -1.0
@@ -111,7 +93,7 @@ func enter_area(area_id: StringName) -> bool:
 	active_map = next_map
 	floor_control.add_child(active_map)
 	player = active_map.get_node("Explorer")
-	camera = player.get_node("Camera2D")
+	camera = active_map.get_node("Camera2D")
 	player.position = active_map.get_node("Spawn").position
 	player_x = player.position.x
 	register_map_objects()
@@ -139,12 +121,10 @@ func object_world_x(data: ExplorationObjectData) -> float:
 func _layout() -> void:
 	if current_area == null or map_view == null:
 		return
-	map_container.position = Vector2(0, 64)
-	map_view.size = Vector2i(maxi(1, roundi(size.x)), maxi(1, roundi(size.y - 64)))
-	map_container.size = Vector2(map_view.size)
+	# MapView 的锚点和偏移由场景编辑器控制，stretch 自动同步渲染分辨率。
 	player_x = clampf(player_x, 24, maxf(24, current_area.map_width - 24))
 	player.position.x = player_x
-	# 无平滑、无地图边缘限位，确保到达边缘和切换区域时仍严格居中。
+	# 镜头位置由地图场景中的 Camera2D 决定，与探索者移动无关。
 	camera.force_update_scroll()
 	dialog.position = Vector2(maxf(8, (size.x - 480) / 2), 62)
 	dialog.size = Vector2(480, 150)
@@ -159,11 +139,6 @@ func object_screen_rect(data: ExplorationObjectData) -> Rect2:
 
 func screen_to_world(point: Vector2) -> Vector2:
 	return map_view.canvas_transform.affine_inverse() * (point - map_container.position)
-
-func _draw() -> void:
-	if current_area == null:
-		return
-	draw_rect(Rect2(Vector2.ZERO, size), current_area.background_color)
 
 func _process(delta: float) -> void:
 	if current_area == null or dialog.visible:
@@ -194,7 +169,7 @@ func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed and not dialog.visible:
 		grab_focus()
 		pending_object = null
-		if event.position.y < map_container.position.y:
+		if not map_container.get_rect().has_point(event.position):
 			return
 		var world_point := screen_to_world(event.position)
 		for data: ExplorationObjectData in object_buttons:
@@ -317,7 +292,7 @@ func _capture_visit() -> Dictionary:
 	for data: ExplorationObjectData in object_buttons:
 		var item: ExplorationInteractable = object_buttons[data]
 		objects[String(data.object_id)] = {"transform": item.transform, "visible": item.visible}
-	return {"area_id": String(current_area.area_id), "player_x": player_x, "player_y": player.position.y,
+	return {"area_id": String(current_area.area_id), "player_x": player_x,
 		"destination": destination,
 		"pending_object": String(pending_object.object_id) if pending_object != null else "",
 		"active_object": String(active_object.object_id) if active_object != null and dialog.visible else "",
@@ -334,7 +309,8 @@ func _restore_visit(state: Dictionary) -> bool:
 			item.transform = saved.get("transform", item.transform)
 			item.visible = bool(saved.get("visible", true))
 	player_x = float(state.get("player_x", player_x))
-	player.position.y = float(state.get("player_y", player.position.y))
+	# 行走高度属于地图配置，旧存档的 player_y 不应覆盖编辑后的 Spawn。
+	player.position.y = active_map.get_node("Spawn").position.y
 	destination = float(state.get("destination", -1.0))
 	if destination >= 0:
 		destination = clampf(destination, 24, current_area.map_width - 24)

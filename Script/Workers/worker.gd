@@ -127,6 +127,12 @@ func _begin_movement() -> bool:
 	_progress_position = global_position
 	return true
 
+func effective_move_speed() -> float:
+	return maxf(0.0, config.move_speed) * Technology.rate("move")
+
+func effective_carry_capacity() -> int:
+	return maxi(1, config.carry_capacity) + (1 if Technology.unlocked("carry") else 0)
+
 func _move(delta: float) -> void:
 	_travel_time += delta
 	_repath_time -= delta
@@ -145,7 +151,7 @@ func _move(delta: float) -> void:
 			_fail(navigation.last_error)
 			return
 	# 按实际移动预算沿路径逐段前进，高移速不会被网格尺寸限速或跨角穿墙。
-	var budget := maxf(0.0, config.move_speed) * delta
+	var budget := effective_move_speed() * delta
 	while _path_index < _path.size():
 		var next_point := _path[_path_index]
 		if not navigation.is_walkable(next_point):
@@ -159,7 +165,7 @@ func _move(delta: float) -> void:
 		if budget <= 0.0:
 			break
 		var motion := difference.normalized() * minf(budget, difference.length())
-		velocity = difference.normalized() * maxf(0.0, config.move_speed)
+		velocity = difference.normalized() * effective_move_speed()
 		var collision := move_and_collide(motion)
 		budget -= motion.length()
 		if collision != null:
@@ -203,12 +209,12 @@ func _work(delta: float) -> void:
 		cancel_current("任务已失效")
 		return
 	if task.kind == WorkerTask.Kind.HARVEST:
-		var result: Dictionary = task.target().worker_harvest(worker_id)
+		var result: Dictionary = task.target().worker_harvest(worker_id, effective_carry_capacity())
 		if result.is_empty():
 			cancel_current("农田已被处理，未重复收获")
 			return
 	elif task.kind >= WorkerTask.Kind.PLANT:
-		if not manager.planner.execute(task):
+		if not manager.planner.execute(task, effective_carry_capacity()):
 			_fail("原料或种苗不足，稍后重试")
 			return
 	manager.complete(task, worker_id)

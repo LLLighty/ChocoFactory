@@ -41,11 +41,11 @@ func run() -> void:
 	check(panel.active_map.scene_file_path == "res://Scene/Exploration/Maps/courtyard.tscn", "map uses standalone scene")
 	check(panel.object_buttons.values()[0].scene_file_path == "res://Scene/Exploration/Objects/test_sign.tscn", "sign uses standalone scene")
 	check(panel.player.scene_file_path == "res://Scene/Exploration/explorer.tscn", "explorer uses standalone scene")
+	var fixed_view := panel.map_view.canvas_transform
 	for x in [24.0, 1200.0, 2376.0]:
 		panel.player_x = x
 		panel._layout()
-		var screen_point := panel.map_view.canvas_transform * panel.player.position
-		check(screen_point.distance_to(Vector2(panel.map_view.size) / 2) < 0.01, "camera centers player including map edges")
+		check(panel.map_view.canvas_transform.is_equal_approx(fixed_view), "camera stays fixed when player moves to map edges")
 	panel.enter_area(&"courtyard")
 	check(panel.get_global_rect().end.y <= 1080, "exploration within viewport")
 	check(main.get_node("WorldRoot/ZoneRoot").global_position.y + 328 <= panel.global_position.y, "exploration below factory")
@@ -95,7 +95,7 @@ func run() -> void:
 	panel.interact(door_data)
 	panel.confirm_interaction()
 	check(panel.current_area.area_id == &"garden", "payment enters destination area")
-	check((panel.map_view.canvas_transform * panel.player.position).distance_to(Vector2(panel.map_view.size) / 2) < 0.01, "area transition centers camera immediately")
+	check((panel.map_view.canvas_transform * panel.camera.position).distance_to(Vector2(panel.map_view.size) / 2) < 0.01, "area transition uses map camera position")
 	check(GameState.get_item_count(&"dark_chocolate") == 1, "payment deducted exactly once")
 	var return_data: ExplorationObjectData = panel.object_buttons.keys()[0]
 	panel.request_interaction(return_data)

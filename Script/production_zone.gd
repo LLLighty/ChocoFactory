@@ -57,6 +57,10 @@ var current_state: int = MachineState.IDLE
 var current_recipe: EssenceRecipeData = null
 
 var remaining_time: float = 0.0
+var pending_output: int = -1
+
+func technology_rate() -> float:
+	return Technology.rate("extractor")
 
 # 玩家当前是否按住机器加速
 var is_player_accelerating: bool = false
@@ -131,7 +135,7 @@ func _process(delta: float) -> void:
 
 		remaining_time = maxf(
 				remaining_time
-				- delta * current_speed,
+				- delta * current_speed * technology_rate(),
 				0.0
 		)
 
@@ -421,7 +425,7 @@ func finish_processing() -> void:
 		update_visual()
 
 
-func collect_output() -> void:
+func collect_output(capacity: int = 0) -> void:
 		if current_state != MachineState.READY:
 				return
 
@@ -439,43 +443,51 @@ func collect_output() -> void:
 
 		var bonus_triggered: bool = false
 
-		if player_interacted_during_process:
+		if pending_output < 0 and player_interacted_during_process:
 				bonus_triggered = (
 						randf() <= active_bonus_chance
 				)
 
 		if bonus_triggered:
 				final_amount *= active_bonus_multiplier
+		if pending_output < 0:
+				pending_output = final_amount
+		final_amount = mini(pending_output, capacity) if capacity > 0 else pending_output
+		pending_output -= final_amount
+		var output_id := current_recipe.output_item_id
+		if pending_output == 0:
+				reset_machine()
 
 		GameState.add_item(
-				current_recipe.output_item_id,
+				output_id,
 				final_amount
 		)
 
 		output_collected.emit(
-				current_recipe.output_item_id,
+				output_id,
 				final_amount
 		)
 
 		if bonus_triggered:
 				print(
 						"主动操作奖励触发，获得：",
-						current_recipe.output_item_id,
+						output_id,
 						" × ",
 						final_amount
 				)
 		else:
 				print(
 						"获得：",
-						current_recipe.output_item_id,
+						output_id,
 						" × ",
 						final_amount
 				)
 
-		reset_machine()
+		update_visual()
 
 
 func reset_machine() -> void:
+		pending_output = -1
 		current_state = MachineState.IDLE
 		current_recipe = null
 		remaining_time = 0.0
@@ -537,6 +549,8 @@ func update_visual() -> void:
                                 "%s\n加工完成｜点击收取"
 								% current_recipe.display_name
 						)
+						if pending_output >= 0:
+								state_label.text += " · 剩余%d个" % pending_output
 
 						progress_bar.visible = true
 						progress_bar.value = (
@@ -753,7 +767,7 @@ func format_remaining_time() -> String:
 		var total_seconds: int = int(
 				ceil(
 						maxf(
-								remaining_time,
+								remaining_time / technology_rate(),
 								0.0
 						)
 				)

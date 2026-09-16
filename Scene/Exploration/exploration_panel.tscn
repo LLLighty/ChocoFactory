@@ -1,22 +1,69 @@
-[gd_scene format=3]
-[ext_resource type="Script" path="res://Script/Exploration/exploration_panel.gd" id="1"]
-[ext_resource type="Script" path="res://Script/Exploration/exploration_area_data.gd" id="2"]
-[ext_resource type="Resource" path="res://Script/Data/Exploration/courtyard.tres" id="3"]
-[ext_resource type="Resource" path="res://Script/Data/Exploration/garden.tres" id="4"]
+[gd_scene format=3 uid="uid://c67kcaawdbi4m"]
+
+[ext_resource type="Script" uid="uid://t1wcvulupj01" path="res://Script/Exploration/exploration_panel.gd" id="1"]
+[ext_resource type="Script" uid="uid://0w1fh8stu02u" path="res://Script/Exploration/exploration_area_data.gd" id="2"]
+[ext_resource type="Resource" uid="uid://dev1w5d8l8mla" path="res://Script/Data/Exploration/courtyard.tres" id="3"]
+[ext_resource type="Resource" uid="uid://cudua4piuwimu" path="res://Script/Data/Exploration/garden.tres" id="4"]
 [ext_resource type="Resource" path="res://Script/Data/Exploration/home.tres" id="5"]
-[ext_resource type="Texture2D" path="res://Arts/UI/home.svg" id="6"]
-[node name="ExplorationPanel" type="Control"]
+[ext_resource type="Texture2D" uid="uid://diblryktwv8x8" path="res://Arts/UI/home.svg" id="6"]
+
+[node name="ExplorationPanel" type="Control" unique_id=1128222072]
+layout_mode = 3
+anchors_preset = 0
 offset_right = 1920.0
 offset_bottom = 240.0
 script = ExtResource("1")
 areas = Array[ExtResource("2")]([ExtResource("3"), ExtResource("4"), ExtResource("5")])
 
-[node name="HomeButton" type="Button" parent="."]
+[node name="MapView" type="SubViewportContainer" parent="." unique_id=2009520292]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+stretch = true
+
+[node name="MapViewport" type="SubViewport" parent="MapView" unique_id=878216192]
+disable_3d = true
+transparent_bg = true
+handle_input_locally = false
+gui_disable_input = true
+size = Vector2i(1920, 240)
+render_target_update_mode = 4
+
+[node name="MapWorld" type="Node2D" parent="MapView/MapViewport" unique_id=1024576151]
+
+[node name="Heading" type="Label" parent="." unique_id=1401188391]
+layout_mode = 0
+offset_left = 154.0
+offset_top = 8.0
+offset_right = 554.0
+offset_bottom = 37.0
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_font_sizes/font_size = 21
+text = "地图探索 / 我的居住地"
+
+[node name="Hint" type="Label" parent="." unique_id=1019932918]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 39.0
+offset_right = 800.0
+offset_bottom = 62.0
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+text = "A / D 移动 · F 互动 · 点击地面行走，点击物体走近互动"
+
+[node name="HomeButton" type="Button" parent="." unique_id=821720375]
+layout_mode = 0
 offset_left = 16.0
 offset_top = 5.0
 offset_right = 140.0
 offset_bottom = 35.0
-focus_mode = 0
-icon = ExtResource("6")
-text = "回家"
 tooltip_text = "暂存探索位置与状态，回到居住地"
+focus_mode = 0
+text = "回家"
+icon = ExtResource("6")

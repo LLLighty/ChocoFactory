@@ -10,3 +10,9 @@ position = Vector2(304, 0)
 [node name="Objects" type="Node2D" parent="."]
 [node name="Explorer" parent="." instance=ExtResource("1")]
 position = Vector2(304, 0)
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(304, 0)
+position_smoothing_enabled = false
+drag_horizontal_enabled = false
+drag_vertical_enabled = false

@@ -79,7 +79,7 @@ func _process(delta: float) -> void:
 			if stock_remaining[index] == 0.0:
 				_finish_stock(index)
 	if was_waiting and not sale_queue.is_empty():
-		remaining_sale_time = maxf(0.0, remaining_sale_time - delta)
+		remaining_sale_time = maxf(0.0, remaining_sale_time - delta * Technology.rate("traffic"))
 		if remaining_sale_time == 0.0:
 			_complete_sale()
 	feedback_remaining = maxf(0.0, feedback_remaining - delta)
@@ -193,17 +193,30 @@ func _complete_sale() -> void:
 	if _mutating or sale_queue.is_empty() or remaining_sale_time > 0.0:
 		return
 	_mutating = true
+	var extra_purchase := Technology.bonus("purchase", _random.randf())
+	var sold: Array[ChocolateProductData] = []
 	var index: int = sale_queue.pop_front()
 	var product := slot_products[index]
 	# 在发出金币信号前移除商品，防止重复结算。
 	slot_products[index] = null
 	stock_remaining[index] = 0.0
 	stock_totals[index] = 0.0
+	sold.append(product)
+	if extra_purchase and not sale_queue.is_empty():
+		var extra_index: int = sale_queue.pop_front()
+		sold.append(slot_products[extra_index])
+		slot_products[extra_index] = null
+		stock_remaining[extra_index] = 0.0
+		stock_totals[extra_index] = 0.0
 	feedback = "%s买走%s · +%d金币" % [next_customer_name, product.get_display_name(), product.sell_price]
 	feedback_remaining = sale_feedback_duration
-	GameState.add_coins(maxi(0, product.sell_price))
+	var revenue := 0
+	for bought in sold: revenue += maxi(0, bought.sell_price)
+	if sold.size() == 2:
+		feedback = "%s购买2份商品 · +%d金币" % [next_customer_name, revenue]
+	GameState.add_coins(revenue)
 	_begin_next_sale()
-	product_sold.emit(product.item_id, product.sell_price)
+	for bought in sold: product_sold.emit(bought.item_id, bought.sell_price)
 	_mutating = false
 	_auto_requested = auto_stock_enabled
 	_refresh()
@@ -255,7 +268,7 @@ func get_status_text() -> String:
 	if pending > 0:
 		text += " · 上架中 %d" % pending
 	if not sale_queue.is_empty():
-		var seconds := int(ceil(remaining_sale_time))
+		var seconds := int(ceil(remaining_sale_time / Technology.rate("traffic")))
 		text += " · %s %02d:%02d" % [next_customer_name, seconds / 60, seconds % 60]
 	return text
 

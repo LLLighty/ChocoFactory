@@ -7,6 +7,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	call_deferred("run")
 func run() -> void:
+	get_tree().root.size = Vector2i(1920, 1080)
 	SaveManager.save_directory = "user://research_integration_tests"
 	var reading := "--read-research" in OS.get_cmdline_user_args()
 	if reading:

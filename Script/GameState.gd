@@ -30,6 +30,7 @@ enum PurchaseResult {
 
 
 var coins: int = 5000
+var technology_spent: Dictionary = {}
 
 var inventory: Dictionary = {}
 
@@ -724,6 +725,7 @@ func try_remove_items(
 
 
 func reset_game() -> void:
+	technology_spent.clear()
 	coins = 300
 
 	inventory.clear()

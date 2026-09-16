@@ -98,7 +98,7 @@ func _process(_delta: float) -> void:
 		for task in manager.tasks:
 			if task.claimed_by == &"": queued += 1
 			else: claimed += 1
-	details.text = "状态：%s\n任务：%s\n工作剩余：%.1f秒 · 完成：%d\n待领取：%d · 已领取：%d\n搬运容量：%d（本阶段收获直接入背包）" % [worker.state_text(), task_text, worker.remaining_work, worker.completed_count, queued, claimed, worker.config.carry_capacity]
+	details.text = "状态：%s\n任务：%s\n工作剩余：%.1f秒 · 完成：%d\n待领取：%d · 已领取：%d\n移动速度：%.0f · 每次收取上限：%d（含科技加成）" % [worker.state_text(), task_text, worker.remaining_work, worker.completed_count, queued, claimed, worker.effective_move_speed(), worker.effective_carry_capacity()]
 	$Panel/Margin/Content/Pause.set_pressed_no_signal(get_tree().paused)
 	if worker.last_failure != "":
 		message.text = worker.last_failure

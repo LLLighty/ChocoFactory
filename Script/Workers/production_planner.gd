@@ -59,10 +59,10 @@ func promised(item_id: StringName) -> int:
 		var target := manager.navigation.resolve_target(definition.target_id)
 		if target is FarmPlot and target.planted_crop_data != null and target.current_state != FarmPlot.PlotState.EMPTY:
 			if target.planted_crop_data.harvest_item_id == item_id:
-				count += maxi(1, mini(target.planted_crop_data.harvest_min, target.planted_crop_data.harvest_max))
+				count += target.pending_harvest if target.pending_harvest >= 0 else maxi(1, mini(target.planted_crop_data.harvest_min, target.planted_crop_data.harvest_max))
 		elif target is EssenceExtractor and target.current_recipe != null and target.current_state != EssenceExtractor.MachineState.IDLE:
 			if target.current_recipe.output_item_id == item_id:
-				count += target.current_recipe.output_amount
+				count += target.pending_output if target.pending_output >= 0 else target.current_recipe.output_amount
 	for task in manager.tasks:
 		if task.kind == WorkerTask.Kind.PLANT:
 			var seed := load(task.resource_path) as ShopItemData
@@ -149,7 +149,7 @@ func valid(task: WorkerTask) -> bool:
 			return target is EssenceExtractor and target.is_output_ready()
 	return false
 
-func execute(task: WorkerTask) -> bool:
+func execute(task: WorkerTask, capacity: int = 0) -> bool:
 	if not valid(task):
 		return false
 	match task.kind:
@@ -165,7 +165,7 @@ func execute(task: WorkerTask) -> bool:
 			var recipe := load(task.resource_path) as EssenceRecipeData
 			return task.target().start_processing(recipe)
 		WorkerTask.Kind.COLLECT_OUTPUT:
-			task.target().collect_output()
+			task.target().collect_output(capacity)
 			return true
 	return false
 

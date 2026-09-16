@@ -49,6 +49,12 @@ func run() -> void:
 	await get_tree().create_timer(0.15).timeout
 	panel = game.get_node("ExplorationLayer/ExplorationPanel")
 	panel.set_process(false)
+	check(panel.map_container.position == Vector2.ZERO and panel.map_container.size.is_equal_approx(panel.size), "map covers panel including header")
+	panel.map_container.offset_top = 32
+	panel._layout()
+	check(is_equal_approx(panel.map_container.position.y, 32) and panel.map_view.size.y == roundi(panel.map_container.size.y), "editor map offsets survive runtime layout")
+	panel.map_container.offset_top = 0
+	panel._layout()
 	if not reading:
 		panel.enter_area(&"courtyard")
 		var sign_data := panel._object_by_id("test_sign")
@@ -93,6 +99,15 @@ func run() -> void:
 	check(panel.current_area.area_id == &"garden" and panel.player_x == 1200, "each trip updates the return point")
 	check(panel.restore_save_data({"area_id": "courtyard", "player_x": 222}), "legacy exploration save stays compatible")
 	check(panel.player_x == 222, "legacy position restored")
+	check(panel.restore_save_data({"area_id": "home", "player_x": 910, "player_y": -999}), "legacy home height save loads")
+	var home_height: float = panel.active_map.get_node("Spawn").position.y
+	check(is_equal_approx(panel.player.position.y, home_height) and is_equal_approx(panel.player_x, 910), "scene spawn height overrides saved height while keeping horizontal position")
+	panel.destination = panel.player_x + 10
+	panel._process(1.0)
+	check(is_equal_approx(panel.player.position.y, home_height), "walking keeps configured height")
+	panel.leave_home()
+	panel.go_home()
+	check(is_equal_approx(panel.player.position.y, home_height), "home revisit keeps configured height")
 	if "--capture" in OS.get_cmdline_user_args():
 		panel.go_home()
 		await frames(4)

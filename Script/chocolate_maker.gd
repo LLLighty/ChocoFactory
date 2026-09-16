@@ -1,5 +1,8 @@
 extends EssenceExtractor
 
+func technology_rate() -> float:
+	return Technology.rate("maker")
+
 func _ready() -> void:
 	available_recipes = RecipeResearch.recipes()
 	super._ready()

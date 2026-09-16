@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bkmqf78rnbn1" path="res://Script/essence_recipe_data.gd" id="1"]
 [ext_resource type="Script" uid="uid://bxy51osss82bh" path="res://Script/essence_ingredient_data.gd" id="2"]
-[ext_resource type="Texture2D" path="res://Arts/Chocolate/white_chocolate.svg" id="3"]
+[ext_resource type="Texture2D" uid="uid://csiwm718ekl8m" path="res://Arts/Chocolate/white_chocolate.svg" id="3"]
 
 [sub_resource type="Resource" id="I1"]
 script = ExtResource("2")

@@ -2,8 +2,8 @@ class_name GameSnapshot
 extends RefCounted
 
 const GLOBAL_FIELDS = ["coins", "inventory", "total_harvested", "unlocked_recipe_count", "unlock_flags", "purchase_counts"]
-const FARM_FIELDS = ["current_state", "remaining_time", "worker_crop_revision"]
-const MACHINE_FIELDS = ["current_state", "remaining_time", "player_interacted_during_process"]
+const FARM_FIELDS = ["current_state", "remaining_time", "worker_crop_revision", "pending_harvest"]
+const MACHINE_FIELDS = ["current_state", "remaining_time", "player_interacted_during_process", "pending_output"]
 const COUNTER_FIELDS = ["stock_remaining", "stock_totals", "sale_queue", "remaining_sale_time", "total_sale_time", "next_customer_name", "auto_stock_enabled", "auto_stock_keep_in_inventory", "feedback", "feedback_remaining"]
 const WORKER_FIELDS = ["position", "state", "manual_target_id", "remaining_work", "last_failure", "completed_count", "carried_items", "_query_time", "_recovery_time", "_travel_time", "_stuck_time"]
 const CONFIG_FIELDS = ["display_name", "enabled", "unlocked", "automatic_tasks", "allowed_task_types", "allowed_target_ids", "carry_capacity", "move_speed", "arrival_distance", "path_refresh_interval", "body_radius", "work_speed_multiplier", "task_check_interval", "stuck_timeout", "progress_distance", "travel_timeout", "recovery_delay", "body_color", "working_color", "show_overhead_labels", "show_path", "label_font_size"]
@@ -62,6 +62,7 @@ static func capture(scene: Node) -> Dictionary:
 			nodes[String(scene.get_path_to(node))] = row
 	var exploration: ExplorationPanel = scene.get_node("ExplorationLayer/ExplorationPanel")
 	return {"global": fields(GameState, GLOBAL_FIELDS), "nodes": nodes,
+		"technology": GameState.technology_spent.duplicate(true),
 		"exploration": exploration.get_save_data(),
 		"settings": {"always_on_top": scene.get_window().always_on_top, "collapsed": scene.exploration_collapsed}}
 
@@ -118,6 +119,7 @@ static func restore(data: Dictionary, scene: Node) -> String:
 		elif node is WorkerTaskManager:
 			node.cancel_all()
 	assign_fields(GameState, data.global, GLOBAL_FIELDS)
+	Technology.restore(data.get("technology", {}))
 	GameState.selected_seed_id = &""
 	GameState.selected_shop_item = null
 	for path in data.nodes:
@@ -125,11 +127,13 @@ static func restore(data: Dictionary, scene: Node) -> String:
 		var row: Dictionary = data.nodes[path]
 		match row.type:
 			"farm":
+				node.pending_harvest = -1
 				assign_fields(node, row, FARM_FIELDS)
 				node.planted_crop_data = load(row.resource) if row.resource != "" else null
 				node.worker_reserved_by = &""
 				node.update_visual()
 			"machine":
+				node.pending_output = -1
 				assign_fields(node, row, MACHINE_FIELDS)
 				node.current_recipe = load(row.resource) if row.resource != "" else null
 				node.is_player_accelerating = false

@@ -27,6 +27,7 @@ var planted_crop_data: ShopItemData = null
 
 # 距离成熟的剩余时间
 var remaining_time: float = 0.0
+var pending_harvest: int = -1
 
 
 @onready var plot_visual: ColorRect = (
@@ -66,7 +67,7 @@ func _process(delta: float) -> void:
 		return
 
 	remaining_time = maxf(
-		remaining_time - delta,
+		remaining_time - delta * Technology.rate("grow"),
 		0.0
 	)
 
@@ -300,12 +301,12 @@ func cancel_worker_reservation(worker_id: StringName) -> void:
 			_worker_badge.text = ""
 
 
-func worker_harvest(worker_id: StringName) -> Dictionary:
+func worker_harvest(worker_id: StringName, capacity: int = 0) -> Dictionary:
 	if worker_id == &"" or worker_reserved_by != worker_id or not can_worker_harvest():
 		return {}
-	return _perform_harvest()
+	return _perform_harvest(capacity)
 
-func _perform_harvest() -> Dictionary:
+func _perform_harvest(capacity: int = 0) -> Dictionary:
 	if current_state != PlotState.MATURE:
 		return {}
 	if planted_crop_data == null:
@@ -347,8 +348,17 @@ func _perform_harvest() -> Dictionary:
 	)
 
 	var item_id: StringName = planted_crop_data.harvest_item_id
+	if pending_harvest < 0:
+		pending_harvest = final_amount + (1 if Technology.bonus("harvest", randf()) else 0)
+	final_amount = mini(pending_harvest, capacity) if capacity > 0 else pending_harvest
+	pending_harvest -= final_amount
 	# 先消费成熟状态，再发出库存信号，避免玩家/员工或监听者重入重复结算。
-	reset_plot()
+	if pending_harvest == 0:
+		reset_plot()
+	else:
+		worker_reserved_by = &""
+		worker_crop_revision += 1
+		update_visual()
 	GameState.add_item(
 		item_id,
 		final_amount
@@ -371,6 +381,7 @@ func _perform_harvest() -> Dictionary:
 
 
 func reset_plot() -> void:
+	pending_harvest = -1
 	worker_reserved_by = &""
 	if _worker_badge != null:
 		_worker_badge.text = ""
@@ -449,6 +460,8 @@ func update_visual() -> void:
 					get_crop_display_name()
 				]
 			)
+			if pending_harvest >= 0:
+				state_label.text += " · 剩余%d个" % pending_harvest
 
 			if growth_bar != null:
 				growth_bar.visible = true
@@ -490,7 +503,7 @@ func format_remaining_time() -> String:
 	var total_seconds: int = int(
 		ceil(
 			maxf(
-				remaining_time,
+				remaining_time / Technology.rate("grow"),
 				0.0
 			)
 		)
