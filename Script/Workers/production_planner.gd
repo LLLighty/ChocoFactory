@@ -16,6 +16,13 @@ func machines() -> Array[EssenceExtractor]:
 
 func seeds() -> Array[ShopItemData]:
 	var result: Array[ShopItemData] = []
+	# The catalog is the authoritative shop inventory and remains available even
+	# when the shop UI is hidden or the planner is running in a test harness.
+	for seed in GameState.shop_item_catalog:
+		if seed != null:
+			result.append(seed)
+	if not result.is_empty():
+		return result
 	var scene := manager.get_tree().current_scene
 	# Use the owning factory rather than current_scene (integration harnesses may wrap it).
 	var factory := manager.get_parent().get_parent().get_parent().get_parent()

@@ -29,7 +29,7 @@ func tick() -> void:
 
 func run() -> void:
 	get_tree().root.size = Vector2i(1920, 1080)
-	SaveManager.save_directory = "C:/Users/hi/Documents/Codex/2026-09-11/wo-x/work/automation-fixture"
+	SaveManager.save_directory = ProjectSettings.globalize_path("res://.godot/automation-fixture")
 	var restoring := "--restore-auto" in OS.get_cmdline_user_args()
 	if restoring:
 		var saved := SaveManager.read_slot(0)
@@ -65,11 +65,26 @@ func run() -> void:
 			worker.config.automatic_tasks = true
 		GameState.inventory.clear()
 		GameState.coins = 5000
+		var ui := game.get_node("WorldRoot/ZoneRoot/WorkerSystem/WorkerManagementUI")
+		ui.open_for_worker(manager.get_workers()[0])
+		var recipe_choice: OptionButton = ui.get_node("AutomationPanel/Margin/Content/Recipe")
+		var dark_index := -1
+		for index in range(recipe_choice.item_count):
+			if StringName(recipe_choice.get_item_metadata(index)) == &"dark_chocolate_recipe":
+				dark_index = index
+				break
+		check(dark_index > 0, "recipe selector contains an explicit placeholder and unlocked recipe")
+		if dark_index > 0:
+			recipe_choice.select(dark_index)
+			recipe_choice.item_selected.emit(dark_index)
+		check(manager.automatic_production and manager.production_recipe_id == &"dark_chocolate_recipe", "selecting recipe immediately enables automatic production")
+		check(manager.auto_buy_seeds, "recipe selection keeps automatic seed purchasing enabled")
 		manager.set_production(true, &"dark_chocolate_recipe")
 		manager.scan_tasks()
 		check(manager.tasks.size() > 0 and manager.tasks[0].kind == WorkerTask.Kind.PLANT, "missing materials schedule planting")
 		check(manager.tasks[0].priority == 60 and manager.harvest_priority == 80 and manager.test_priority == 100, "original priority values and ordering preserved")
-		check(SaveManager.save_slot(0, game), "save plan and dynamic employees")
+		var saved_ok := SaveManager.save_slot(0, game)
+		check(saved_ok, "save plan and dynamic employees" + ("：" + SaveManager.last_error if not saved_ok else ""))
 	var target_before := GameState.get_item_count(&"dark_chocolate")
 	for i in range(600):
 		await tick()

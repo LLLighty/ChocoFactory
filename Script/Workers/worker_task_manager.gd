@@ -239,13 +239,14 @@ func _exit_tree() -> void:
 
 
 func set_production(enabled_plan: bool, recipe_id: StringName) -> void:
-	automatic_production = enabled_plan
+	automatic_production = enabled_plan and recipe_id != &""
 	production_recipe_id = recipe_id
 	plan_revision += 1
 	for task in tasks.duplicate():
 		if task.kind >= WorkerTask.Kind.PLANT:
 			_remove(task, "生产计划已更改")
 	if automatic_production:
+		production_status = "准备自动生产所选巧克力"
 		automatic_harvest = true
 		for worker in get_workers():
 			worker.config.allowed_task_types |= 29
@@ -253,6 +254,12 @@ func set_production(enabled_plan: bool, recipe_id: StringName) -> void:
 			if worker.manual_target_id != &"":
 				worker.cancel_current("开始自动生产")
 	_scan_time = 0.0
+
+func set_auto_buy_seeds(value: bool) -> void:
+	auto_buy_seeds = value
+	_scan_time = 0.0
+	if automatic_production:
+		production_status = "种苗不足时将自动购买" if value else "自动购买种苗已关闭"
 
 func get_workers() -> Array[FactoryWorker]:
 	var result: Array[FactoryWorker] = []

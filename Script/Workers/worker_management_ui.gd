@@ -141,10 +141,9 @@ func _cancel() -> void:
 func _setup_automation_controls() -> void:
 	$AutomationPanel.hide()
 	$AutomationPanel/Margin/Content/Enabled.toggled.connect(_change_production)
-	$AutomationPanel/Margin/Content/Recipe.item_selected.connect(func(_index: int):
-		_change_production($AutomationPanel/Margin/Content/Enabled.button_pressed))
+	$AutomationPanel/Margin/Content/Recipe.item_selected.connect(_select_production_recipe)
 	$AutomationPanel/Margin/Content/AutoBuy.toggled.connect(func(value: bool):
-		if is_instance_valid(manager): manager.auto_buy_seeds = value)
+		if is_instance_valid(manager): manager.set_auto_buy_seeds(value))
 	$AutomationPanel/Margin/Content/CustomCount.toggled.connect(_change_worker_count)
 	$AutomationPanel/Margin/Content/CountRow/Apply.pressed.connect(func():
 		_change_worker_count($AutomationPanel/Margin/Content/CustomCount.button_pressed))
@@ -154,6 +153,9 @@ func _refresh_automation_controls() -> void:
 		return
 	var choice: OptionButton = $AutomationPanel/Margin/Content/Recipe
 	choice.clear()
+	choice.add_item("请选择自动生产配方")
+	choice.set_item_metadata(0, &"")
+	var selected_index := 0
 	var maker := manager.navigation.resolve_target(&"chocolate_maker") as EssenceExtractor
 	if maker != null:
 		for recipe in maker.available_recipes:
@@ -162,7 +164,8 @@ func _refresh_automation_controls() -> void:
 			choice.add_item(recipe.display_name)
 			choice.set_item_metadata(choice.item_count - 1, recipe.recipe_id)
 			if recipe.recipe_id == manager.production_recipe_id:
-				choice.select(choice.item_count - 1)
+				selected_index = choice.item_count - 1
+	choice.select(selected_index)
 	$AutomationPanel/Margin/Content/Enabled.set_pressed_no_signal(manager.automatic_production)
 	$AutomationPanel/Margin/Content/AutoBuy.set_pressed_no_signal(manager.auto_buy_seeds)
 	$AutomationPanel/Margin/Content/CustomCount.set_pressed_no_signal(manager.custom_worker_count_enabled)
@@ -174,11 +177,41 @@ func _change_production(value: bool) -> void:
 	if not is_instance_valid(manager):
 		return
 	var choice: OptionButton = $AutomationPanel/Margin/Content/Recipe
-	if choice.selected < 0:
+	var recipe_id := _selected_recipe_id(choice)
+	if recipe_id == &"":
+		$AutomationPanel/Margin/Content/Enabled.set_pressed_no_signal(false)
+		manager.set_production(false, &"")
+		manager.production_status = "请先选择要生产的巧克力"
 		return
-	manager.set_production(value, StringName(choice.get_item_metadata(choice.selected)))
+	manager.set_auto_buy_seeds($AutomationPanel/Margin/Content/AutoBuy.button_pressed)
+	manager.set_production(value, recipe_id)
 	if is_instance_valid(worker):
 		auto_toggle.set_pressed_no_signal(worker.config.automatic_tasks)
+
+func _select_production_recipe(index: int) -> void:
+	if not is_instance_valid(manager):
+		return
+	var choice: OptionButton = $AutomationPanel/Margin/Content/Recipe
+	if index < 0 or index >= choice.item_count:
+		return
+	var recipe_id := StringName(choice.get_item_metadata(index))
+	if recipe_id == &"":
+		$AutomationPanel/Margin/Content/Enabled.set_pressed_no_signal(false)
+		manager.set_production(false, &"")
+		manager.production_status = "请先选择要生产的巧克力"
+		return
+	# Choosing a concrete recipe is the user's start action; do not require a
+	# second, easy-to-miss checkbox click before employees begin working.
+	$AutomationPanel/Margin/Content/Enabled.set_pressed_no_signal(true)
+	manager.set_auto_buy_seeds($AutomationPanel/Margin/Content/AutoBuy.button_pressed)
+	manager.set_production(true, recipe_id)
+	if is_instance_valid(worker):
+		auto_toggle.set_pressed_no_signal(worker.config.automatic_tasks)
+
+func _selected_recipe_id(choice: OptionButton) -> StringName:
+	if choice.selected < 0 or choice.selected >= choice.item_count:
+		return &""
+	return StringName(choice.get_item_metadata(choice.selected))
 
 func _change_worker_count(custom: bool) -> void:
 	if not is_instance_valid(manager):
