@@ -30,7 +30,7 @@ var remaining_time: float = 0.0
 var pending_harvest: int = -1
 
 
-@onready var plot_visual: ColorRect = (
+@onready var plot_visual: TextureRect = (
 	$PlotVisual
 )
 
@@ -397,10 +397,10 @@ func reset_plot() -> void:
 func update_visual() -> void:
 	match current_state:
 		PlotState.EMPTY:
-			plot_visual.color = Color(
-				0.30,
-				0.20,
-				0.12,
+			plot_visual.modulate = Color(
+				1.0,
+				1.0,
+				1.0,
 				1.0
 			)
 
@@ -413,10 +413,10 @@ func update_visual() -> void:
 				growth_bar.visible = false
 
 		PlotState.GROWING:
-			plot_visual.color = Color(
-				0.38,
-				0.48,
-				0.18,
+			plot_visual.modulate = Color(
+				0.82,
+				1.0,
+				0.82,
 				1.0
 			)
 
@@ -446,10 +446,10 @@ func update_visual() -> void:
 				)
 
 		PlotState.MATURE:
-			plot_visual.color = Color(
-				0.80,
-				0.55,
-				0.12,
+			plot_visual.modulate = Color(
+				1.0,
+				0.86,
+				0.52,
 				1.0
 			)
 

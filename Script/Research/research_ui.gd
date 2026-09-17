@@ -13,6 +13,7 @@ func _ready() -> void:
 	entry.text = "配方研发"
 	entry.position = Vector2(474, 490)
 	entry.size = Vector2(140, 34)
+	entry.visible = false
 	add_child(entry)
 	panel = PanelContainer.new()
 	var style := StyleBoxFlat.new()
@@ -77,10 +78,7 @@ func _ready() -> void:
 	close.text = "返回游戏"
 	close.pressed.connect(panel.hide)
 	box.add_child(close)
-	entry.pressed.connect(func():
-		get_parent().set_exploration_collapsed(false)
-		refresh()
-		panel.show())
+	entry.pressed.connect(open_research)
 	GameState.progression_changed.connect(refresh)
 	refresh()
 	panel.hide()
@@ -105,5 +103,7 @@ func research() -> void:
 	message.text = RecipeResearch.mix(parts)
 	refresh()
 
-func _process(_delta: float) -> void:
-	entry.position = get_parent().get_node("WorldRoot/ZoneRoot").global_position + Vector2(474, 30)
+func open_research() -> void:
+	get_parent().set_exploration_collapsed(false)
+	refresh()
+	panel.show()

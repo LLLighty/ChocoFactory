@@ -21,6 +21,7 @@ slot_scene = ExtResource("2_ganle")
 shop_items = Array[ExtResource("3_v8bss")]([ExtResource("4_55fv0"), ExtResource("5_ghx6y"), ExtResource("6_fwbtm"), ExtResource("7_ugi87")])
 
 [node name="ShopButton" type="Button" parent="." unique_id=446962604]
+visible = false
 layout_mode = 0
 offset_left = -32.0
 offset_top = 120.0

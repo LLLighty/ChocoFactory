@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://l46mccwxctbe"]
 
 [ext_resource type="Script" uid="uid://d34xekokpss6w" path="res://Script/farm_plot.gd" id="1_iatf1"]
+[ext_resource type="Texture2D" path="res://Arts/Environment/farm_plot.png" id="2_plot_texture"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_1fksb"]
 size = Vector2(64, 64)
@@ -13,11 +14,14 @@ position = Vector2(32, 32)
 shape = SubResource("RectangleShape2D_1fksb")
 debug_color = Color(0, 0.6, 0.69803923, 0.8862745)
 
-[node name="PlotVisual" type="ColorRect" parent="." unique_id=1046864666]
+[node name="PlotVisual" type="TextureRect" parent="." unique_id=1046864666]
 mouse_filter = 2
-offset_right = 64.0
-offset_bottom = 64.0
-color = Color(0.16078432, 0.43529412, 0.22352941, 0.5921569)
+offset_left = -12.0
+offset_top = -4.0
+offset_right = 76.0
+offset_bottom = 68.0
+texture = ExtResource("2_plot_texture")
+expand_mode = 1
 
 [node name="StateLabel" type="Label" parent="." unique_id=769405798]
 offset_right = 64.0

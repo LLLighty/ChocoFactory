@@ -23,7 +23,7 @@ func _ready() -> void:
 	_setup_automation_controls()
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	panel.hide()
-	$OpenButton.pressed.connect(_open_first)
+	$OpenButton.pressed.connect(open_management)
 	$Panel/Margin/Content/Close.pressed.connect(func():
 		panel.hide()
 		$AutomationPanel.hide())
@@ -43,6 +43,9 @@ func _ready() -> void:
 			manager.navigation.queue_redraw())
 	$Panel/Margin/Content/Pause.toggled.connect(func(value: bool): get_tree().paused = value)
 	$Panel/Margin/Content/Debug.visible = show_debug_controls
+
+func open_management() -> void:
+	_open_first()
 
 func _open_first() -> void:
 	for child in get_parent().get_children():
