@@ -27,6 +27,7 @@ var dialog: PanelContainer
 var dialog_text: RichTextLabel
 var confirm_button: Button
 var floor_control: Node2D
+var area_background: TextureRect
 
 func _ready() -> void:
 	clip_contents = true
@@ -44,6 +45,7 @@ func _build_ui() -> void:
 	map_container = $MapView
 	map_view = $MapView/MapViewport
 	floor_control = $MapView/MapViewport/MapWorld
+	area_background = $AreaBackground
 	dialog = PanelContainer.new()
 	dialog.visible = false
 	add_child(dialog)
@@ -90,6 +92,7 @@ func enter_area(area_id: StringName) -> bool:
 		floor_control.remove_child(active_map)
 		active_map.queue_free()
 	current_area = next_area
+	area_background.visible = current_area.area_id != home_area_id
 	active_map = next_map
 	floor_control.add_child(active_map)
 	player = active_map.get_node("Explorer")

@@ -92,6 +92,19 @@ text = "显示可行走网格"
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 autowrap_mode = 2
+[node name="CustomCount" type="CheckBox" parent="Panel/Margin/Content"]
+layout_mode = 2
+text = "自定义员工数量"
+[node name="CountRow" type="HBoxContainer" parent="Panel/Margin/Content"]
+layout_mode = 2
+[node name="Count" type="SpinBox" parent="Panel/Margin/Content/CountRow"]
+layout_mode = 2
+min_value = 1.0
+max_value = 20.0
+value = 1.0
+[node name="Apply" type="Button" parent="Panel/Margin/Content/CountRow"]
+layout_mode = 2
+text = "应用数量"
 [node name="Pause" type="CheckBox" parent="Panel/Margin/Content"]
 layout_mode = 2
 text = "暂停整个游戏（此面板仍可恢复）"
@@ -117,7 +130,7 @@ layout_mode = 2
 theme_override_constants/separation = 10
 [node name="Title" type="Label" parent="AutomationPanel/Margin/Content"]
 layout_mode = 2
-text = "自动生产与员工数量"
+text = "生产配方管理"
 theme_override_font_sizes/font_size = 20
 [node name="Recipe" type="OptionButton" parent="AutomationPanel/Margin/Content"]
 layout_mode = 2
@@ -136,21 +149,11 @@ layout_mode = 2
 custom_minimum_size = Vector2(420, 40)
 autowrap_mode = 2
 text = "自动生产未开启"
-[node name="CustomCount" type="CheckBox" parent="AutomationPanel/Margin/Content"]
-layout_mode = 2
-text = "自定义员工数量"
-[node name="CountRow" type="HBoxContainer" parent="AutomationPanel/Margin/Content"]
-layout_mode = 2
-[node name="Count" type="SpinBox" parent="AutomationPanel/Margin/Content/CountRow"]
-layout_mode = 2
-min_value = 1.0
-max_value = 20.0
-value = 1.0
-[node name="Apply" type="Button" parent="AutomationPanel/Margin/Content/CountRow"]
-layout_mode = 2
-text = "应用数量"
 [node name="Hint" type="Label" parent="AutomationPanel/Margin/Content"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 13
-text = "关闭自定义时保留 1 名员工。
-员工数量、配置和生产计划会随存档保存。"
+text = "选择巧克力后会立即启用自动生产。
+当前配方与自动购买设置会随存档保存。"
+[node name="Close" type="Button" parent="AutomationPanel/Margin/Content"]
+layout_mode = 2
+text = "关闭（员工继续生产）"

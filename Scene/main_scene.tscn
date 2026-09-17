@@ -233,6 +233,13 @@ layout_mode = 2
 focus_mode = 0
 text = "配方研发"
 
+[node name="RecipeButton" type="Button" parent="UILayer/InteractiveFrame/QuickActionsMargin/QuickActions"]
+custom_minimum_size = Vector2(160, 30)
+layout_mode = 2
+focus_mode = 0
+icon_max_width = 24
+text = "配方管理"
+
 [node name="ShopButton" type="Button" parent="UILayer/InteractiveFrame/QuickActionsMargin/QuickActions"]
 custom_minimum_size = Vector2(120, 30)
 layout_mode = 2
@@ -319,5 +326,6 @@ layer = 100
 [connection signal="gui_input" from="UILayer/InteractiveFrame/WindowSettings/DragButton" to="." method="_on_drag_button_gui_input"]
 [connection signal="pressed" from="UILayer/InteractiveFrame/WindowSettings/SettingsButton" to="PauseLayer/PauseMenu" method="open_menu"]
 [connection signal="pressed" from="UILayer/InteractiveFrame/QuickActionsMargin/QuickActions/ResearchButton" to="ResearchUI" method="open_research"]
+[connection signal="pressed" from="UILayer/InteractiveFrame/QuickActionsMargin/QuickActions/RecipeButton" to="WorldRoot/ZoneRoot/WorkerSystem/WorkerManagementUI" method="open_recipe_management"]
 [connection signal="pressed" from="UILayer/InteractiveFrame/QuickActionsMargin/QuickActions/ShopButton" to="UILayer/ShopUI" method="open_shop"]
 [connection signal="pressed" from="UILayer/InteractiveFrame/QuickActionsMargin/QuickActions/WorkerButton" to="WorldRoot/ZoneRoot/WorkerSystem/WorkerManagementUI" method="open_management"]

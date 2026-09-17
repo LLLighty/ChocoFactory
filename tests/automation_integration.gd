@@ -44,6 +44,10 @@ func run() -> void:
 	await game.game_ready
 	get_tree().paused = true
 	manager = game.get_node("WorldRoot/ZoneRoot/WorkerSystem/TaskManager")
+	var exploration: ExplorationPanel = game.get_node("ExplorationLayer/ExplorationPanel")
+	check(exploration.get_node("AreaBackground").visible, "non-home exploration areas use the new illustrated background")
+	check(exploration.enter_area(&"home") and not exploration.get_node("AreaBackground").visible and exploration.active_map.has_node("BackgroundImage"), "home keeps its existing background")
+	check(exploration.enter_area(&"courtyard") and exploration.get_node("AreaBackground").visible, "returning to exploration restores the new background")
 	for node in GameSnapshot.descendants(game):
 		if node is FarmPlot: farms.append(node)
 		if node is EssenceExtractor: machines.append(node)
@@ -66,7 +70,7 @@ func run() -> void:
 		GameState.inventory.clear()
 		GameState.coins = 5000
 		var ui := game.get_node("WorldRoot/ZoneRoot/WorkerSystem/WorkerManagementUI")
-		ui.open_for_worker(manager.get_workers()[0])
+		ui.open_recipe_management()
 		var recipe_choice: OptionButton = ui.get_node("AutomationPanel/Margin/Content/Recipe")
 		var dark_index := -1
 		for index in range(recipe_choice.item_count):
@@ -79,6 +83,8 @@ func run() -> void:
 			recipe_choice.item_selected.emit(dark_index)
 		check(manager.automatic_production and manager.production_recipe_id == &"dark_chocolate_recipe", "selecting recipe immediately enables automatic production")
 		check(manager.auto_buy_seeds, "recipe selection keeps automatic seed purchasing enabled")
+		var recipe_entry: Button = game.get_node("UILayer/InteractiveFrame/QuickActionsMargin/QuickActions/RecipeButton")
+		check(recipe_entry.icon != null and recipe_entry.text.contains("醇黑巧克力"), "recipe toolbar button shows selected chocolate icon and name")
 		manager.set_production(true, &"dark_chocolate_recipe")
 		manager.scan_tasks()
 		check(manager.tasks.size() > 0 and manager.tasks[0].kind == WorkerTask.Kind.PLANT, "missing materials schedule planting")
@@ -133,10 +139,14 @@ func run() -> void:
 		var ui := game.get_node("WorldRoot/ZoneRoot/WorkerSystem/WorkerManagementUI")
 		ui.open_for_worker(manager.get_workers()[0])
 		for i in range(5): await get_tree().process_frame
-		check(ui.get_node("AutomationPanel").visible, "production controls open with employee settings")
+		check(ui.get_node("Panel").visible and not ui.get_node("AutomationPanel").visible, "employee settings are separate from recipe management")
+		ui.open_recipe_management()
+		check(ui.get_node("AutomationPanel").visible and not ui.get_node("Panel").visible, "recipe toolbar button opens dedicated production controls")
 		check(game.interaction_region.get_global_rect().encloses(ui.get_node("AutomationPanel").get_global_rect()), "automation controls fit clickable region")
 		if "--capture" in OS.get_cmdline_user_args():
-			await RenderingServer.frame_post_draw
-			get_viewport().get_texture().get_image().save_png("C:/Users/hi/Documents/Codex/2026-09-11/wo-x/outputs/automation-preview.png")
+			await get_tree().process_frame
+			var capture := get_viewport().get_texture().get_image()
+			if capture != null:
+				capture.save_png(ProjectSettings.globalize_path("res://.godot/automation-preview.png"))
 	print("AUTOMATION_FAILURES=", failures)
 	get_tree().quit(failures)

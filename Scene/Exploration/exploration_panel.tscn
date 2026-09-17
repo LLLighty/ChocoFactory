@@ -6,6 +6,7 @@
 [ext_resource type="Resource" uid="uid://cudua4piuwimu" path="res://Script/Data/Exploration/garden.tres" id="4"]
 [ext_resource type="Resource" path="res://Script/Data/Exploration/home.tres" id="5"]
 [ext_resource type="Texture2D" uid="uid://diblryktwv8x8" path="res://Arts/UI/home.svg" id="6"]
+[ext_resource type="Texture2D" path="res://Arts/Background/exploration_garden.png" id="7_exploration_bg"]
 
 [node name="ExplorationPanel" type="Control" unique_id=1128222072]
 layout_mode = 3
@@ -14,6 +15,18 @@ offset_right = 1920.0
 offset_bottom = 240.0
 script = ExtResource("1")
 areas = Array[ExtResource("2")]([ExtResource("3"), ExtResource("4"), ExtResource("5")])
+
+[node name="AreaBackground" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("7_exploration_bg")
+expand_mode = 1
+stretch_mode = 6
 
 [node name="MapView" type="SubViewportContainer" parent="." unique_id=2009520292]
 layout_mode = 0
